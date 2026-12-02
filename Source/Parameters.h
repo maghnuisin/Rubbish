@@ -60,6 +60,11 @@ namespace rubbish
     inline constexpr int bellGainTarget (int bellIndex) noexcept { return bellIndex * 3 + 1; }
     inline constexpr int bellQTarget (int bellIndex) noexcept    { return bellIndex * 3 + 2; }
 
+    /** The other knobs' places in getModTargetIDs(). */
+    inline constexpr int driveTarget = 9, cleanLowTarget = 10, lowCutTarget = 11, lowPeakTarget = 12,
+                         highCutTarget = 13, highPeakTarget = 14, filterFollowTarget = 15,
+                         dynamicsRestoreTarget = 16, spreadTarget = 17, mixTarget = 18, outputTarget = 19;
+
     /** The ring amount for one LFO on one knob, e.g. "lfo2ToDrive". */
     juce::String getModAmountID (int lfoIndex, int targetIndex);
 

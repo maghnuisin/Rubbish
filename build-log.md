@@ -28,6 +28,9 @@ Read this at the start of every session. Add an entry at the end of every sessio
 
 - **Rings reworked after owner feedback** ("I can't see where the modulation starts and ends"): rings are now thicker (knobs an LFO can move are drawn slightly smaller to make room), the bright arc covers the whole sweep, with a solid dot at the end you drag and a hollow dot at the other end (the knob's own position when Unipolar). Dragging now works *around* the knob: the solid dot follows the mouse. auval and pluginval pass.
 
+- **Bug fixed: LFOs did nothing to Drive (owner: "I don't hear any changes when I drag the LFO around the Drive knob").** Only the three bells' knobs had ever been wired to the LFOs (left unfinished from the earlier version 3 work); the other 11 knobs showed rings but the audio ignored them. Now Drive, Clean Low, Low Cut, Low Peak, High Cut, High Peak, Filter Follow, Dynamics Restore, Spread, Mix and Output all move. How: a new `KnobModulator` glides each knob (50 ms) and adds the LFO; the audio is processed in 32-sample pieces so the moved values update often; each block's own glide is now 2 ms so fast LFOs aren't blurred. New `tools/mod-check` plays a note through the whole plugin: LFO on Drive swings the level 13 dB, Output 21 dB, Mix 9 dB, with no clicks (largest sample step identical to Drive held at full). lfo-check, auval and pluginval (strictness 10, VST3 and AU) pass. DSP check: still no allocation or locks in processBlock.
+  - Note for listening: with Auto Gain on (the default), Rubbish evens out the volume, so an LFO on Drive is heard mostly as the sound getting dirtier and cleaner, not louder and quieter.
+
 **Decision (owner, 2026-12-02)**
 - Approved: drawn shapes and the LFO connection list are saved with the project but aren't DAW parameters, so they pass between the window and the audio outside the parameter system (like the Twist display's live bell positions). Noted in CLAUDE.md.
 

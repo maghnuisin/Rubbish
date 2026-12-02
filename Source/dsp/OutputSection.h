@@ -1,5 +1,7 @@
 #pragma once
 
+#include "KnobFollow.h"
+
 #include "LoudnessMatcher.h"
 #include "SafetyLimiter.h"
 
@@ -39,7 +41,8 @@ namespace rubbish
         juce::dsp::AudioBlock<float> getDryBlock (size_t numChannels, size_t numSamples) noexcept;
         juce::dsp::AudioBlock<float> getDeltaBlock (size_t numChannels, size_t numSamples) noexcept;
 
-        static constexpr double rampSeconds = 0.05;
+        static constexpr double rampSeconds = 0.05; // Auto Gain and Delta switching
+        static constexpr double knobSeconds = knobFollowSeconds; // Mix and Output
 
         // Auto Gain listens to the centre so Spread's extra width doesn't make it turn
         // the centre down (which would lose level in mono). It stays within -40..+12 dB.

@@ -15,6 +15,7 @@
 #include "dsp/TwistDisplaySource.h"
 #include "dsp/TwistStage.h"
 #include "TwistParameterReader.h"
+#include "KnobModulator.h"
 #include "LfoParameterReader.h"
 #include "LfoConnectionStore.h"
 #include "LfoShapeStore.h"
@@ -68,10 +69,13 @@ public:
     rubbish::LfoConnectionStore& getLfoConnections() noexcept { return lfoConnections; }
 
 private:
-    void updateDistortionSettings() noexcept;
-    void updateFilterSettings() noexcept;
-    void updateOutputSettings() noexcept;
-    void updateSplitAndDynamicsSettings() noexcept;
+    void updateCharacter() noexcept;
+    void updateOutputSwitches() noexcept;
+    float knobValue (int targetIndex) const noexcept;
+    void applyDriveSettings() noexcept;
+    void applyFilterSettings() noexcept;
+    void applyOutputSettings() noexcept;
+    void applyKnobSettings() noexcept;
     void updateTwistSettings() noexcept;
     void updateTwistTransport() noexcept;
     void updateLfoSettings() noexcept;
@@ -86,24 +90,13 @@ private:
 
     juce::AudioProcessorValueTreeState parameters;
 
-    std::atomic<float>& driveParam;
-    std::atomic<float>& pushParam;
     std::atomic<float>& characterParam;
-    std::atomic<float>& lowCutParam;
-    std::atomic<float>& lowPeakParam;
-    std::atomic<float>& highCutParam;
-    std::atomic<float>& highPeakParam;
     std::atomic<float>& filterOrderParam;
     std::atomic<float>& autoGainParam;
-    std::atomic<float>& mixParam;
-    std::atomic<float>& outputParam;
-    std::atomic<float>& cleanLowParam;
-    std::atomic<float>& filterFollowParam;
-    std::atomic<float>& dynamicsRestoreParam;
-    std::atomic<float>& spreadParam;
     std::atomic<float>& deltaParam;
     rubbish::TwistParameterReader twistParams;
     rubbish::LfoParameterReader lfoParams;
+    rubbish::KnobModulator knobs;
 
     rubbish::LoudnessTracker inputLoudness;
     rubbish::CleanLowSplitter cleanLow;
@@ -124,6 +117,8 @@ private:
     rubbish::LfoConnectionStore lfoConnections;
 
     size_t maxChunkSize = 0;
+    static constexpr size_t knobUpdateSamples = 32;
+    static constexpr float percentToFraction = 0.01f;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (RubbishAudioProcessor)
 };

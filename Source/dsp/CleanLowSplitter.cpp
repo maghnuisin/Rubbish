@@ -9,7 +9,7 @@ namespace rubbish
         crossover.prepare (spec);
         crossover.setCutoffFrequency (cutoffHz.getTargetValue());
 
-        cutoffHz.reset (spec.sampleRate, smoothingSeconds);
+        cutoffHz.reset (spec.sampleRate, cutoffFollowSeconds);
         splitAmount.reset (spec.sampleRate, smoothingSeconds);
 
         lowBandDelay.prepare (spec);

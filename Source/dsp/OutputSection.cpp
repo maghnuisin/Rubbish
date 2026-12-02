@@ -9,8 +9,10 @@ namespace rubbish
         autoGainMatcher.prepare (spec.sampleRate);
         deltaMatcher.prepare (spec.sampleRate);
 
-        for (auto* smoother : { &autoGainAmount, &mix, &deltaAmount })
+        for (auto* smoother : { &autoGainAmount, &deltaAmount })
             smoother->reset (spec.sampleRate, rampSeconds);
+
+        mix.reset (spec.sampleRate, knobSeconds);
 
         dryDelay.prepare (spec);
         dryDelay.setMaximumDelayInSamples (processingLatencySamples + 1);
@@ -24,7 +26,7 @@ namespace rubbish
         deltaGains.assign (spec.maximumBlockSize, 1.0f);
 
         outputGain.prepare (spec);
-        outputGain.setRampDurationSeconds (rampSeconds);
+        outputGain.setRampDurationSeconds (knobSeconds);
         limiter.prepare (spec.sampleRate);
         reset();
     }

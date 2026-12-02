@@ -1,5 +1,7 @@
 #pragma once
 
+#include "KnobFollow.h"
+
 #include <juce_dsp/juce_dsp.h>
 
 namespace rubbish
@@ -35,7 +37,7 @@ namespace rubbish
         void updateLevel (Levels& levels, float loudness) const noexcept;
 
         static constexpr double averageSeconds = 0.3;
-        static constexpr double smoothingSeconds = 0.05;
+        static constexpr double smoothingSeconds = knobFollowSeconds;
         static constexpr float maxCutDb = -24.0f;
         static constexpr float maxBoostDb = 18.0f;
 

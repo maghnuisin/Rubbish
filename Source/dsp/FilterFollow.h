@@ -1,5 +1,7 @@
 #pragma once
 
+#include "KnobFollow.h"
+
 #include <juce_dsp/juce_dsp.h>
 
 #include <vector>
@@ -25,7 +27,7 @@ namespace rubbish
         // At 100%, a full-scale input moves the cutoff this many octaves.
         static constexpr float maxOctaves = 4.0f;
         static constexpr float quietestDb = -48.0f;
-        static constexpr double smoothingSeconds = 0.05;
+        static constexpr double smoothingSeconds = knobFollowSeconds;
 
         juce::SmoothedValue<float> amount { 0.0f };
         std::vector<float> multipliers;

@@ -340,6 +340,7 @@ namespace rubbish
         addTwistParameters (layout);
         addLfoParameters (layout);
         jassert (getModTargetIDs().size() == numModTargets);
+        jassert (getModTargetIDs()[driveTarget] == ParamIDs::drive && getModTargetIDs()[outputTarget] == ParamIDs::output);
         return layout;
     }
 }

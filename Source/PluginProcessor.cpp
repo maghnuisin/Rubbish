@@ -19,24 +19,13 @@ RubbishAudioProcessor::RubbishAudioProcessor()
                           .withInput ("Input", juce::AudioChannelSet::stereo(), true)
                           .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       parameters (*this, nullptr, "RubbishState", rubbish::createParameterLayout()),
-      driveParam (getRawParameter (parameters, rubbish::ParamIDs::drive)),
-      pushParam (getRawParameter (parameters, rubbish::ParamIDs::push)),
       characterParam (getRawParameter (parameters, rubbish::ParamIDs::character)),
-      lowCutParam (getRawParameter (parameters, rubbish::ParamIDs::lowCut)),
-      lowPeakParam (getRawParameter (parameters, rubbish::ParamIDs::lowPeak)),
-      highCutParam (getRawParameter (parameters, rubbish::ParamIDs::highCut)),
-      highPeakParam (getRawParameter (parameters, rubbish::ParamIDs::highPeak)),
       filterOrderParam (getRawParameter (parameters, rubbish::ParamIDs::filterOrder)),
       autoGainParam (getRawParameter (parameters, rubbish::ParamIDs::autoGain)),
-      mixParam (getRawParameter (parameters, rubbish::ParamIDs::mix)),
-      outputParam (getRawParameter (parameters, rubbish::ParamIDs::output)),
-      cleanLowParam (getRawParameter (parameters, rubbish::ParamIDs::cleanLow)),
-      filterFollowParam (getRawParameter (parameters, rubbish::ParamIDs::filterFollow)),
-      dynamicsRestoreParam (getRawParameter (parameters, rubbish::ParamIDs::dynamicsRestore)),
-      spreadParam (getRawParameter (parameters, rubbish::ParamIDs::spread)),
       deltaParam (getRawParameter (parameters, rubbish::ParamIDs::delta)),
       twistParams (parameters),
-      lfoParams (parameters)
+      lfoParams (parameters),
+      knobs (parameters)
 {
     rubbish::markCurrentCharacterChoices (parameters.state);
 }
@@ -59,11 +48,14 @@ void RubbishAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBloc
     twist.prepare (spec);
     lfos.prepare (sampleRate, samplesPerBlock);
     modulation.prepare (sampleRate, samplesPerBlock);
+    knobs.prepare (sampleRate);
     dynamicsRestore.prepare (spec, latency);
     outputSection.prepare (spec, latency);
 
     updateAllSettings();
-    resetProcessing(); // start at the current settings rather than ramping from defaults
+    knobs.reset();      // knobs start at their settings rather than gliding from defaults...
+    applyKnobSettings();
+    resetProcessing();  // ...and so does everything they feed
     setLatencySamples (latency);
 }
 
@@ -86,6 +78,7 @@ void RubbishAudioProcessor::resetProcessing()
     twist.reset();
     lfos.reset();
     modulation.reset();
+    knobs.reset();
     outputSection.reset();
 }
 
@@ -99,37 +92,60 @@ bool RubbishAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) 
     return output == layouts.getMainInputChannelSet();
 }
 
-void RubbishAudioProcessor::updateDistortionSettings() noexcept
+void RubbishAudioProcessor::updateCharacter() noexcept
 {
-    const auto pushOn = pushParam.load() >= 0.5f;
-    const auto driveDb = driveParam.load();
-    distortion.setDrive ({ driveDb,
-                           driveDb + (pushOn ? rubbish::pushBoostDb : 0.0f),
-                           pushOn ? 1.0f : 0.0f });
-
     const auto characterIndex = juce::jlimit (0, rubbish::numCharacters - 1,
                                               juce::roundToInt (characterParam.load()));
     distortion.setCharacter (static_cast<rubbish::Character> (characterIndex));
-
-    constexpr float percentToFraction = 0.01f;
-    distortion.setSpread (spreadParam.load() * percentToFraction);
 }
 
-void RubbishAudioProcessor::updateSplitAndDynamicsSettings() noexcept
-{
-    constexpr float percentToFraction = 0.01f;
-    cleanLow.setCutoffHz (cleanLowParam.load());
-    dynamicsRestore.setAmount (dynamicsRestoreParam.load() * percentToFraction);
-}
-
+// Switches and menus, read once per audio block. Knobs an LFO can move are read
+// by KnobModulator and handed on piece by piece in applyKnobSettings().
 void RubbishAudioProcessor::updateAllSettings() noexcept
 {
-    updateDistortionSettings();
-    updateFilterSettings();
-    updateSplitAndDynamicsSettings();
+    updateCharacter();
     updateTwistSettings();
     updateLfoSettings();
-    updateOutputSettings();
+    updateOutputSwitches();
+    knobs.readKnobs();
+}
+
+float RubbishAudioProcessor::knobValue (int targetIndex) const noexcept
+{
+    return knobs.valueOf (targetIndex, modulation.getModulation (targetIndex));
+}
+
+void RubbishAudioProcessor::applyDriveSettings() noexcept
+{
+    const auto driveDb = knobValue (rubbish::driveTarget);
+    const auto push = knobs.getPush();
+    distortion.setDrive ({ driveDb, driveDb + push * rubbish::pushBoostDb, push });
+    distortion.setSpread (knobValue (rubbish::spreadTarget) * percentToFraction);
+}
+
+void RubbishAudioProcessor::applyFilterSettings() noexcept
+{
+    using namespace rubbish;
+    filters.setLowCut (knobValue (lowCutTarget), knobValue (lowPeakTarget) * percentToFraction);
+    filters.setHighCut (knobValue (highCutTarget), knobValue (highPeakTarget) * percentToFraction);
+    filterFollow.setAmount (knobValue (filterFollowTarget) * percentToFraction);
+    cleanLow.setCutoffHz (knobValue (cleanLowTarget));
+}
+
+void RubbishAudioProcessor::applyOutputSettings() noexcept
+{
+    using namespace rubbish;
+    dynamicsRestore.setAmount (knobValue (dynamicsRestoreTarget) * percentToFraction);
+    outputSection.setMix (knobValue (mixTarget) * percentToFraction);
+    outputSection.setOutputDecibels (knobValue (outputTarget));
+}
+
+// The knobs an LFO can move, with their LFO movement, for the next short piece of audio.
+void RubbishAudioProcessor::applyKnobSettings() noexcept
+{
+    applyDriveSettings();
+    applyFilterSettings();
+    applyOutputSettings();
 }
 
 void RubbishAudioProcessor::updateTwistSettings() noexcept
@@ -204,20 +220,9 @@ void RubbishAudioProcessor::updateTwistTransport() noexcept
     lfos.setTransport (transport);
 }
 
-void RubbishAudioProcessor::updateFilterSettings() noexcept
+void RubbishAudioProcessor::updateOutputSwitches() noexcept
 {
-    constexpr float percentToFraction = 0.01f;
-    filters.setLowCut (lowCutParam.load(), lowPeakParam.load() * percentToFraction);
-    filters.setHighCut (highCutParam.load(), highPeakParam.load() * percentToFraction);
-    filterFollow.setAmount (filterFollowParam.load() * percentToFraction);
-}
-
-void RubbishAudioProcessor::updateOutputSettings() noexcept
-{
-    constexpr float percentToFraction = 0.01f;
     outputSection.setAutoGainEnabled (autoGainParam.load() >= 0.5f);
-    outputSection.setMix (mixParam.load() * percentToFraction);
-    outputSection.setOutputDecibels (outputParam.load());
     outputSection.setDeltaEnabled (deltaParam.load() >= 0.5f);
 }
 
@@ -256,8 +261,8 @@ void RubbishAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce
     updateAllSettings();
     updateTwistTransport();
 
-    // Hosts occasionally send more samples than promised in prepareToPlay(),
-    // so work through the buffer in pieces everything was sized for.
+    // Work through the buffer in short pieces, so knobs moved by LFOs are updated
+    // every 32 samples (and never more than prepareToPlay() promised, as some hosts send).
     jassert (maxChunkSize > 0); // prepareToPlay() must run first
 
     if (maxChunkSize == 0)
@@ -265,10 +270,11 @@ void RubbishAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce
 
     juce::dsp::AudioBlock<float> block (buffer);
     const auto numSamples = block.getNumSamples();
+    const auto pieceSize = juce::jmin (maxChunkSize, knobUpdateSamples);
 
-    for (size_t start = 0; start < numSamples; start += maxChunkSize)
+    for (size_t start = 0; start < numSamples; start += pieceSize)
     {
-        auto chunk = block.getSubBlock (start, juce::jmin (maxChunkSize, numSamples - start));
+        auto chunk = block.getSubBlock (start, juce::jmin (pieceSize, numSamples - start));
         processChunk (chunk);
     }
 }
@@ -277,15 +283,17 @@ void RubbishAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce
 // recombine low band -> Dynamics Restore -> Auto Gain -> Mix -> Output -> limiter.
 void RubbishAudioProcessor::processChunk (juce::dsp::AudioBlock<float>& block) noexcept
 {
+    const auto numSamples = static_cast<int> (block.getNumSamples());
+    lfos.render (numSamples);
+    modulation.process (lfos, numSamples);
+    applyKnobSettings();
+
     inputLevel.measure (block);
     inputLoudness.process (block);
     outputSection.captureDry (block);
 
     const auto* highCutMultipliers = filterFollow.computeCutoffMultipliers (inputLoudness.getEnvelope(),
                                                                             block.getNumSamples());
-    const auto numSamples = static_cast<int> (block.getNumSamples());
-    lfos.render (numSamples);
-    modulation.process (lfos, numSamples);
 
     cleanLow.split (block);
     processDistortionAndFilters (block, highCutMultipliers);
@@ -297,6 +305,7 @@ void RubbishAudioProcessor::processChunk (juce::dsp::AudioBlock<float>& block) n
     dynamicsRestore.process (block, inputLoudness.getEnvelope());
     outputSection.process (block);
     outputLevel.measure (block);
+    knobs.advance (numSamples);
 }
 
 juce::AudioProcessorEditor* RubbishAudioProcessor::createEditor()

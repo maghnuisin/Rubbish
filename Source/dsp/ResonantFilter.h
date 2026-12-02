@@ -1,5 +1,7 @@
 #pragma once
 
+#include "KnobFollow.h"
+
 #include <juce_dsp/juce_dsp.h>
 
 #include <vector>
@@ -45,7 +47,7 @@ namespace rubbish
         static float peakToDamping (float peak) noexcept;
         static float limitState (float state) noexcept;
 
-        static constexpr double smoothingSeconds = 0.03;
+        static constexpr double smoothingSeconds = knobFollowSeconds;
 
         const FilterType type;
         double sampleRate = 44100.0;

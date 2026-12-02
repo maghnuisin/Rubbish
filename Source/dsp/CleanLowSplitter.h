@@ -1,5 +1,7 @@
 #pragma once
 
+#include "KnobFollow.h"
+
 #include <juce_dsp/juce_dsp.h>
 
 namespace rubbish
@@ -26,7 +28,8 @@ namespace rubbish
         void advanceCrossover() noexcept;
 
         static constexpr float noSplitHz = 20.0f;
-        static constexpr double smoothingSeconds = 0.05;
+        static constexpr double smoothingSeconds = 0.05; // the split fading in or out
+        static constexpr double cutoffFollowSeconds = knobFollowSeconds;
 
         juce::dsp::LinkwitzRileyFilter<float> crossover;
         juce::SmoothedValue<float, juce::ValueSmoothingTypes::Multiplicative> cutoffHz { noSplitHz };

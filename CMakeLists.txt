@@ -41,6 +41,7 @@ target_sources(Rubbish PRIVATE
     Source/Parameters.cpp
     Source/TwistParameterReader.cpp
     Source/LfoParameterReader.cpp
+    Source/KnobModulator.cpp
     Source/StateMigration.cpp
     Source/LegacyLfoWaves.cpp
     Source/LfoShapeStore.cpp

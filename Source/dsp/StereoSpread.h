@@ -1,5 +1,7 @@
 #pragma once
 
+#include "KnobFollow.h"
+
 #include "CharacterShaper.h"
 
 #include <juce_dsp/juce_dsp.h>
@@ -33,7 +35,7 @@ namespace rubbish
         static bool isStereo (const juce::dsp::AudioBlock<float>& block) noexcept;
 
         static constexpr float sideDriveBoost = 4.0f; // +12 dB more drive on the sides
-        static constexpr double smoothingSeconds = 0.05;
+        static constexpr double smoothingSeconds = knobFollowSeconds;
 
         CharacterShaper sideShaper;
         juce::AudioBuffer<float> sides;

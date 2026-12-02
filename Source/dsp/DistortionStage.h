@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CharacterShaper.h"
+#include "KnobFollow.h"
 #include "StereoSpread.h"
 
 #include <juce_dsp/juce_dsp.h>
@@ -33,7 +34,7 @@ namespace rubbish
                                                          juce::dsp::IIR::Coefficients<float>>;
 
         static constexpr size_t oversamplingStages = 3; // 3 stages of 2x = 8x: with antiderivative antialiasing this keeps every Character, even the Diode at full Drive + Push, clear of audible aliasing
-        static constexpr double driveRampSeconds = 0.05;
+        static constexpr double driveRampSeconds = knobFollowSeconds;
         static constexpr float dcBlockerHz = 10.0f;
 
         std::unique_ptr<juce::dsp::Oversampling<float>> oversampling;

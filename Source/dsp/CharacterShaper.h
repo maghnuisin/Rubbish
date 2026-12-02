@@ -1,5 +1,7 @@
 #pragma once
 
+#include "KnobFollow.h"
+
 #include "CharacterBank.h"
 
 #include <juce_dsp/juce_dsp.h>
@@ -26,7 +28,7 @@ namespace rubbish
         float shapeSample (CharacterBank& bank, float x, float fadeToCurrent) noexcept;
 
         static constexpr double crossfadeSeconds = 0.03;
-        static constexpr double driveGlideSeconds = 0.05; // matches the drive gain ramp
+        static constexpr double driveGlideSeconds = knobFollowSeconds; // matches the drive gain ramp
         static constexpr int samplesPerDriveUpdate = 16;
 
         Character current = Character::tape;
