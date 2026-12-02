@@ -23,6 +23,8 @@ Read this at the start of every session. Add an entry at the end of every sessio
 - **pluginval installed** (v1.0.4, Tracktion's signed and notarised release, in `~/Applications/pluginval.app`). At **strictness 10, VST3 and AU both pass** with no failures (logs in `build/pluginval/`). The AU prints one harmless warning, "Current program is -1", because Rubbish has no built-in presets. Run: `~/Applications/pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --validate-in-process ~/Library/Audio/Plug-Ins/VST3/Rubbish.vst3`.
 - Listening files: Desktop → rubbish Test files → `New Characters (bass F2, Drive 0 to 10)`: each Character with Push off and on, loudness-matched to P and P + Punish.
 
+- GitHub: the README now lists the five Characters, 8x anti-aliasing and the pluginval pass; the screenshot shows Tube. All pushed.
+
 **Decisions (owner)**
 - Depth: "analog memory" (not plain fixed curves, not full circuit models). Push = +20 dB and harder. Sine Shaper and Diode added as Characters 4 and 5.
 
