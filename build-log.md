@@ -38,7 +38,7 @@ Read this at the start of every session. Add an entry at the end of every sessio
   - Checks: mod-check shows a bypassed LFO on Drive sounds identical to no LFO, and switching bypass on mid-sweep adds no click. auval passes; pluginval strictness 10 passes (VST3 with window tests, VST3 and AU without). DSP check: processBlock only reads one more lock-free value per ring; no allocation or locks.
 
 - **Knob dot is now the LFO handle** (owner, testing note 8): with one LFO on a knob, pull the knob's own dot up/down to set the amount; everywhere else on the knob (rings included) turns the knob. With two or more LFOs, grab each ring (owner's choice). auval and pluginval (strictness 10) pass.
-- **Owner asked for a full custom look.** This changes prd.md (custom artwork / branded look was Out of Scope); planning it with the owner before any code.
+- **Owner asked for a full custom look.** This changes prd.md (custom artwork / branded look was Out of Scope); planning it with the owner before any code. Owner chose: grimy / trashy feel, I propose the branding, mock-up first. First mock-up (private): https://claude.ai/artifact/H1kfAsKsshyCEX1AaeBoCV (whole window + parts board). Proposed: dirty charcoal metal panels with screws, masking-tape panel names, hazard-yellow accents and stripe, black rubber knobs with chalk pointers, CRT-style displays; fonts Rubik Dirt (logo), Permanent Marker (tape labels), Space Mono (values). Fonts are free (SIL Open Font License) but would be bundled in the plugin, so that needs the owner's OK. prd.md not changed until the look is agreed.
 
 **Decision (owner, 2026-12-02)**
 - Bypass is per ring (one LFO on one knob), keeps its amount and shows grey. Remove and Bypass live in a right-click menu on the whole knob.
