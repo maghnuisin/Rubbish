@@ -57,7 +57,7 @@ The parts that took the most engineering:
 - **Measured against a commercial reference.** An earlier set of Characters was fitted by computer search to measurements of a well-known hardware-style saturator, recorded in Logic: total distortion, the balance of the 2nd to 5th harmonics, the upper-harmonic "tail", and maps of every harmonic up to the 40th across the whole Drive range. The write-up is in the [case study](docs/case-study.md). A reproducible Python pipeline (NumPy/SciPy) that measures the recordings, models every version of the distortion and draws the figures is in [`analysis/`](analysis). The raw development notebook is [`decapitator-analysis.md`](decapitator-analysis.md).
 - **Clean distortion with no digital fizz.** The distortion stage runs 8x oversampled (`juce::dsp::Oversampling`), and every curve also uses first-order antiderivative antialiasing (Parker et al., DAFx-16). On a 5 kHz note at full Drive, the strongest alias tone stays at least 96 dB below the note. Latency is reported to the host, and a DC blocker removes the offset that lopsided curves create.
 - **Nothing clicks or zips.** Every audio parameter glides (`juce::SmoothedValue`), and changing Character or Push crossfades between curves.
-- **Strict real-time rules.** The audio thread does no memory allocation, locking or blocking.
+- **Strict real-time rules.** The audio thread does no memory allocation, locking or blocking. pluginval at strictness 10 (every sample rate and buffer size, state save/restore, multithreading, parameter fuzzing) passes on both formats.
 - **Stable resonant filters** at every setting, including full resonance into full distortion and filters swept by LFOs at full speed.
 - **Sessions never break.** Every setting is saved with the DAW project, and older projects are migrated automatically when the parameter set changes (for example, retired Characters open on their nearest replacement).
 - **Clean architecture.** One class per DSP block ([`Source/dsp/`](Source/dsp)); the processor only wires the blocks together, and the UI ([`Source/ui/`](Source/ui)) talks to the audio side only through parameters.
@@ -76,7 +76,7 @@ The process is deliberately disciplined:
 - work happens in small stages, each one built and heard before the next
 - every session is recorded in [`build-log.md`](build-log.md)
 - listening tests are logged in [`testing-notes.md`](testing-notes.md)
-- `auval` checks every build
+- every build is validated with Apple's `auval` and with [pluginval](https://github.com/Tracktion/pluginval) at its strictest level (10). Both the VST3 and the AU pass
 
 ---
 
