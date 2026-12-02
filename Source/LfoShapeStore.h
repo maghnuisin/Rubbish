@@ -22,7 +22,7 @@ namespace rubbish
 
         Drawn shapes aren't DAW parameters (prd.md: they aren't automatable), so this
         is an exception to "the window and audio talk only through parameters", like
-        TwistDisplaySource; raised with the owner on 2026-12-02. The window edits through it; the
+        TwistDisplaySource; approved by the owner on 2026-12-02. The window edits through it; the
         audio thread only calls readForAudio(). Broadcasts a change whenever a drawing
         changes, so the displays can redraw. */
     class LfoShapeStore final : public juce::ChangeBroadcaster

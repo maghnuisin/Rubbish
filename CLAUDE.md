@@ -30,6 +30,7 @@ A stereo distortion/saturation audio plugin with resonant MS-20-style filters an
 
 ## Architecture Preferences
 - PluginProcessor handles audio; PluginEditor handles drawing. They communicate only through AudioProcessorValueTreeState (APVTS) parameters.
+  - Owner-approved exceptions (lock-free, nothing else may use them): `LevelMeterSource`, `TwistDisplaySource` and `LfoDisplaySource` (audio → window, display only), and `LfoShapeStore` / `LfoConnectionStore` (drawn LFO shapes and LFO connections, which aren't DAW parameters but are saved with the project).
 - Each DSP component gets its own class: distortion characters, resonant filters, Clean Low crossover, loudness tracker, Dynamics Restore, Spread, Auto Gain, safety limiter. PluginProcessor composes them and contains no raw DSP math.
 - One shared input-loudness tracker feeds both Dynamics Restore and Filter Follow.
 - Define all parameters in a single function that returns the parameter layout. IDs and ranges must match `prd.md` exactly.

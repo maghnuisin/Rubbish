@@ -26,8 +26,8 @@ Read this at the start of every session. Add an entry at the end of every sessio
 - **Checks:** new `tools/lfo-check` (40 checks: shapes, conversion of old projects, save/reopen, drawing edits, undo, click-free changes) all pass. auval passes; pluginval strictness 10 passes on VST3 and AU. Built and installed with no warnings. README screenshot updated.
 - DSP check: processBlock and everything it calls still allocate nothing and take no locks (drawings arrive through a lock-free hand-over).
 
-**Decision needed (owner)**
-- Drawn shapes and the "which knobs is this LFO connected to" list are saved with the project but aren't DAW parameters (the plan says drawings aren't automatable). So they pass between the window and the audio outside the parameter system, the same way the Twist display's live bell positions already do. CLAUDE.md says the two sides talk only through parameters, so this needs your OK.
+**Decision (owner, 2026-12-02)**
+- Approved: drawn shapes and the LFO connection list are saved with the project but aren't DAW parameters, so they pass between the window and the audio outside the parameter system (like the Twist display's live bell positions). Noted in CLAUDE.md.
 
 **Open questions**
 - Adding LFOs 5 and 6 later: the panels share the row equally, so the window will need to get wider (no redesign).
