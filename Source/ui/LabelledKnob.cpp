@@ -58,6 +58,7 @@ namespace rubbish
         if (target < 0)
             return; // switches, menus and LFO settings can't take an LFO
 
+        knob.setLookAndFeel (&ringedLook);
         rings = std::make_unique<LfoRings> (state, connections, knob, target);
         addAndMakeVisible (*rings);
         resized();

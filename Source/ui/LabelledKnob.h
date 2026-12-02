@@ -3,6 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "FineDragSlider.h"
 #include "LfoRings.h"
+#include "RingedKnobLookAndFeel.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
@@ -58,6 +59,7 @@ namespace rubbish
         juce::AudioProcessorValueTreeState& state;
         const juce::String parameterId;
 
+        RingedKnobLookAndFeel ringedLook; // declared before the knob, so it outlives it
         juce::Label nameLabel;
         FineDragSlider knob;
         juce::AudioProcessorValueTreeState::SliderAttachment attachment;

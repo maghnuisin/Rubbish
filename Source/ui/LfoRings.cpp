@@ -1,6 +1,7 @@
 #include "LfoRings.h"
 #include "LfoColours.h"
 #include "Parameters.h"
+#include "RingedKnobLookAndFeel.h"
 
 #include <cmath>
 
@@ -71,7 +72,7 @@ namespace rubbish
     juce::Rectangle<float> LfoRings::getKnobCircle() const
     {
         const auto layout = knob.getLookAndFeel().getSliderLayout (knob);
-        const auto area = layout.sliderBounds.toFloat().reduced (10.0f); // LookAndFeel_V4 draws the knob 10 px inside
+        const auto area = layout.sliderBounds.toFloat().reduced (RingedKnobLookAndFeel::totalKnobInset);
         const auto size = juce::jmin (area.getWidth(), area.getHeight());
         return getLocalArea (&knob, area.withSizeKeepingCentre (size, size));
     }
@@ -100,11 +101,42 @@ namespace rubbish
             paintDragReadout (g);
     }
 
-    void LfoRings::paintRing (juce::Graphics& g, int lfoIndex, int ringNumber) const
+    float LfoRings::getKnobPosition() const
+    {
+        return static_cast<float> (knob.valueToProportionOfLength (knob.getValue()));
+    }
+
+    float LfoRings::angleForProportion (float proportion) const
     {
         const auto params = knob.getRotaryParameters();
-        const auto angleRange = params.endAngleRadians - params.startAngleRadians;
-        const auto position = static_cast<float> (knob.valueToProportionOfLength (knob.getValue()));
+        return params.startAngleRadians
+               + (params.endAngleRadians - params.startAngleRadians) * juce::jlimit (0.0f, 1.0f, proportion);
+    }
+
+    // Where around the knob the mouse is, as a proportion of the knob's travel (0..1).
+    // In the gap at the bottom, it picks whichever end is nearer.
+    float LfoRings::proportionAt (juce::Point<float> position) const
+    {
+        const auto params = knob.getRotaryParameters();
+        const auto centre = getKnobCircle().getCentre();
+        auto angle = std::atan2 (position.x - centre.x, centre.y - position.y); // clockwise from 12 o'clock
+
+        while (angle < params.startAngleRadians)
+            angle += juce::MathConstants<float>::twoPi;
+
+        const auto range = params.endAngleRadians - params.startAngleRadians;
+
+        if (angle <= params.endAngleRadians)
+            return (angle - params.startAngleRadians) / range;
+
+        const auto pastEnd = angle - params.endAngleRadians;
+        const auto beforeStart = params.startAngleRadians + juce::MathConstants<float>::twoPi - angle;
+        return pastEnd < beforeStart ? 1.0f : 0.0f;
+    }
+
+    void LfoRings::paintRing (juce::Graphics& g, int lfoIndex, int ringNumber) const
+    {
+        const auto position = getKnobPosition();
         const auto amount = getAmount (lfoIndex);
         const auto unipolar = readValue (*rings[static_cast<size_t> (lfoIndex)].unipolar) >= 0.5f;
         const auto centre = getKnobCircle().getCentre();
@@ -113,19 +145,40 @@ namespace rubbish
 
         auto arc = [&] (float from, float to, float alpha)
         {
-            const auto a = params.startAngleRadians + angleRange * juce::jlimit (0.0f, 1.0f, from);
-            const auto b = params.startAngleRadians + angleRange * juce::jlimit (0.0f, 1.0f, to);
+            const auto a = angleForProportion (juce::jmin (from, to));
+            const auto b = angleForProportion (juce::jmax (from, to));
             juce::Path path;
-            path.addCentredArc (centre.x, centre.y, radius, radius, 0.0f, juce::jmin (a, b), juce::jmax (a, b), true);
+            path.addCentredArc (centre.x, centre.y, radius, radius, 0.0f, a, b, true);
             g.setColour (colour.withAlpha (alpha));
-            g.strokePath (path, juce::PathStrokeType (ringWidth, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+            g.strokePath (path, juce::PathStrokeType (ringWidth, juce::PathStrokeType::curved, juce::PathStrokeType::butt));
         };
 
-        arc (0.0f, 1.0f, 0.15f); // the ring's track, so a 0% ring is still visible
-        arc (position, position + amount, 1.0f);
+        // Faint track all the way round, so a ring at 0% can still be seen and grabbed.
+        arc (0.0f, 1.0f, 0.2f);
 
-        if (! unipolar)
-            arc (position, position - amount, 0.45f);
+        // The whole stretch the LFO sweeps over: one way when Unipolar, both ways otherwise.
+        const auto otherEnd = unipolar ? position : position - amount;
+        arc (otherEnd, position + amount, 0.9f);
+
+        paintEndDot (g, centre, radius, otherEnd, colour, false);
+        paintEndDot (g, centre, radius, position + amount, colour, true);
+    }
+
+    void LfoRings::paintEndDot (juce::Graphics& g, juce::Point<float> centre, float radius, float proportion,
+                                juce::Colour colour, bool solid) const
+    {
+        const auto angle = angleForProportion (proportion);
+        const auto dot = centre.getPointOnCircumference (radius, angle);
+        const auto bounds = juce::Rectangle<float> (endDotRadius * 2.0f, endDotRadius * 2.0f).withCentre (dot);
+
+        g.setColour (juce::Colours::black.withAlpha (0.7f));
+        g.fillEllipse (bounds.expanded (1.0f));
+        g.setColour (colour);
+
+        if (solid)
+            g.fillEllipse (bounds);
+        else
+            g.drawEllipse (bounds.reduced (0.75f), 1.5f);
     }
 
     void LfoRings::paintDragReadout (juce::Graphics& g) const
@@ -151,7 +204,7 @@ namespace rubbish
             if (! isVisible (lfo))
                 continue;
 
-            if (std::abs (distance - getRingRadius (ringNumber)) <= 0.5f * (ringWidth + ringGap) + 0.75f)
+            if (std::abs (distance - getRingRadius (ringNumber)) <= 0.5f * (ringWidth + ringGap) + 1.0f)
                 return lfo;
 
             ++ringNumber;
@@ -168,8 +221,9 @@ namespace rubbish
     void LfoRings::mouseMove (const juce::MouseEvent& event)
     {
         const auto lfo = findRingAt (event.position);
-        setTooltip (lfo >= 0 ? describe (lfo) + "  (drag to change, right-click to remove)" : juce::String());
-        setMouseCursor (lfo >= 0 ? juce::MouseCursor::UpDownResizeCursor : juce::MouseCursor::NormalCursor);
+        setTooltip (lfo >= 0 ? describe (lfo) + "  (drag around the knob to set where it reaches, right-click to remove)"
+                             : juce::String());
+        setMouseCursor (lfo >= 0 ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
     }
 
     void LfoRings::mouseExit (const juce::MouseEvent&)
@@ -191,8 +245,8 @@ namespace rubbish
         }
 
         draggedLfo = lfo;
-        amountAtDragStart = getAmount (lfo);
         rings[static_cast<size_t> (lfo)].amount->beginChangeGesture();
+        repaint(); // shows the amount while dragging
     }
 
     void LfoRings::mouseDrag (const juce::MouseEvent& event)
@@ -200,10 +254,10 @@ namespace rubbish
         if (draggedLfo < 0)
             return;
 
-        const auto scale = event.mods.isShiftDown() || event.mods.isCommandDown() || event.mods.isCtrlDown() ? 0.1f : 1.0f;
-        const auto change = -static_cast<float> (event.getDistanceFromDragStartY()) * scale / dragPixelsForFullRange;
+        // The solid end dot follows the mouse around the knob.
+        const auto newAmount = juce::jlimit (-1.0f, 1.0f, proportionAt (event.position) - getKnobPosition());
         auto& amount = *rings[static_cast<size_t> (draggedLfo)].amount;
-        amount.setValueNotifyingHost (amount.convertTo0to1 (juce::jlimit (-1.0f, 1.0f, amountAtDragStart + change) * 100.0f));
+        amount.setValueNotifyingHost (amount.convertTo0to1 (newAmount * 100.0f));
         repaint();
     }
 

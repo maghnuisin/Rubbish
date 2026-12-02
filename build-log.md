@@ -26,6 +26,8 @@ Read this at the start of every session. Add an entry at the end of every sessio
 - **Checks:** new `tools/lfo-check` (40 checks: shapes, conversion of old projects, save/reopen, drawing edits, undo, click-free changes) all pass. auval passes; pluginval strictness 10 passes on VST3 and AU. Built and installed with no warnings. README screenshot updated.
 - DSP check: processBlock and everything it calls still allocate nothing and take no locks (drawings arrive through a lock-free hand-over).
 
+- **Rings reworked after owner feedback** ("I can't see where the modulation starts and ends"): rings are now thicker (knobs an LFO can move are drawn slightly smaller to make room), the bright arc covers the whole sweep, with a solid dot at the end you drag and a hollow dot at the other end (the knob's own position when Unipolar). Dragging now works *around* the knob: the solid dot follows the mouse. auval and pluginval pass.
+
 **Decision (owner, 2026-12-02)**
 - Approved: drawn shapes and the LFO connection list are saved with the project but aren't DAW parameters, so they pass between the window and the audio outside the parameter system (like the Twist display's live bell positions). Noted in CLAUDE.md.
 
