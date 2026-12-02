@@ -19,7 +19,8 @@ Read this at the start of every session. Add an entry at the end of every sessio
 - Every curve now uses first-order antiderivative antialiasing, and the distortion stage went from 4x to 8x oversampling. On a 5 kHz note at full Drive, the worst alias tone went from −28…−78 dB to −96…−121 dB. CPU: Diode ~7% of a core in stereo, the others 0.6–3%.
 - Old projects: Synth → Diode; Heavy → Tube, Edge → Console, Grit → Tube.
 - New `tools/character-check/` (tests the plugin's own Character code). The bench can render the plugin's Characters. prd.md, README, case-study note, screenshot and the distortion-dsp skill's code map updated.
-- Built and installed with no warnings; **auval passed**. pluginval isn't installed on this Mac, so it hasn't been run.
+- Built and installed with no warnings; **auval passed**.
+- **pluginval installed** (v1.0.4, Tracktion's signed and notarised release, in `~/Applications/pluginval.app`). At **strictness 10, VST3 and AU both pass** with no failures (logs in `build/pluginval/`). The AU prints one harmless warning, "Current program is -1", because Rubbish has no built-in presets. Run: `~/Applications/pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --validate-in-process ~/Library/Audio/Plug-Ins/VST3/Rubbish.vst3`.
 - Listening files: Desktop → rubbish Test files → `New Characters (bass F2, Drive 0 to 10)`: each Character with Push off and on, loudness-matched to P and P + Punish.
 
 **Decisions (owner)**
@@ -32,7 +33,6 @@ Read this at the start of every session. Add an entry at the end of every sessio
 
 **Next**
 - Owner: quit and reopen Logic, try all five Characters on bass and drums, Push off and on, and listen to the files above.
-- Install pluginval and run it at strictness 10.
 
 ## 2026-11-27 — Hunting P's "fizz and phaser"
 
