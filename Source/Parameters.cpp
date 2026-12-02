@@ -13,6 +13,26 @@ namespace rubbish
             return juce::String (shown, 1) + " dB";
         }
 
+        // Drive is stored in dB (0-36) but shown like an old analogue knob: 1 to 10
+        // along the knob's travel (owner, 2026-12-02). Only the display changes.
+        constexpr float maxDriveDecibels = 36.0f;
+
+        float driveDecibelsToDial (float decibels) { return 1.0f + 9.0f * decibels / maxDriveDecibels; }
+        float driveDialToDecibels (float dial) { return (dial - 1.0f) / 9.0f * maxDriveDecibels; }
+
+        juce::String formatDriveDial (float decibels, int)
+        {
+            return juce::String (driveDecibelsToDial (decibels), 1);
+        }
+
+        // Typing "7" means 7 on the dial; "24 dB" still means 24 dB.
+        float parseDriveDial (const juce::String& text)
+        {
+            const auto number = text.retainCharacters ("0123456789.-").getFloatValue();
+            const auto decibels = text.containsIgnoreCase ("db") ? number : driveDialToDecibels (number);
+            return juce::jlimit (0.0f, maxDriveDecibels, decibels);
+        }
+
         juce::String formatFrequency (float hz, int)
         {
             if (hz >= 1000.0f)
@@ -113,10 +133,10 @@ namespace rubbish
             return std::make_unique<juce::AudioParameterFloat> (
                 juce::ParameterID { ParamIDs::drive, parameterVersion },
                 "Drive",
-                juce::NormalisableRange<float> (0.0f, 36.0f, 0.01f),
+                juce::NormalisableRange<float> (0.0f, maxDriveDecibels, 0.01f),
                 6.0f,
-                juce::AudioParameterFloatAttributes().withLabel ("dB")
-                                                     .withStringFromValueFunction (formatDecibels));
+                juce::AudioParameterFloatAttributes().withStringFromValueFunction (formatDriveDial)
+                                                     .withValueFromStringFunction (parseDriveDial));
         }
 
         std::unique_ptr<juce::RangedAudioParameter> makePush()

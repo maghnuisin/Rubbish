@@ -12,7 +12,7 @@ Version 3 moves the movement into its own **LFO section**: four LFOs, all visibl
 ### Drive panel
 | Parameter | Range | Default | Notes |
 |---|---|---|---|
-| Drive | 0–36 dB | 6 dB | Input gain into the distortion stage |
+| Drive | 0–36 dB | 6 dB | Input gain into the distortion stage. Shown as 1–10 like an old analogue knob (1 = 0 dB, 10 = 36 dB, evenly spaced; default 2.5), with 1–10 printed around the knob. Typing a number sets the dial; typing "dB" after it sets decibels |
 | Push | Off / On | Off | Makes the distortion hotter *and* harder (see Push behaviour below) |
 | Character | Tape / Console / Tube / Sine Shaper / Diode | Tape | Dropdown menu. See Characters below |
 | Clean Low | 20–500 Hz | 20 Hz (effectively off) | Everything below this frequency bypasses the distortion and is recombined cleanly |
