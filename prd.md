@@ -156,7 +156,7 @@ Connections (the coloured rings):
   - Each LFO panel: coloured drag handle with its name, its drawable LFO display with an Undo button, Mode switch, Starting shape dropdown, Grid dropdown, Sync toggle, Length/Speed and Start knobs, Smooth, Jitter and Offset knobs, Unipolar toggle, and a label listing what it is connected to.
 - **Assigning LFOs (simplified Serum):**
   - Drag an LFO's handle onto a knob to connect it; a ring in that LFO's colour appears around the knob.
-  - Drag a ring up or down to set its amount: up for positive, down for negative, in one continuous motion (the ring shrinks to nothing at 0% and then grows around the knob the opposite way). Hovering or dragging a ring shows its amount.
+  - Setting the amount: drag up for positive, down for negative, in one continuous motion (the ring shrinks to nothing at 0% and then grows around the knob the opposite way). With one LFO on a knob, the handle is the knob's own position dot (it gets a ring in the LFO's colour on hover) and the rest of the knob, rings included, turns the knob as normal. With two or more LFOs on a knob, each ring is grabbed directly. Hovering or dragging shows the amount.
   - A knob with several LFOs shows one ring per LFO.
   - Right-click anywhere on a knob (the knob, its name, its value or its rings) to get a menu with, for each LFO on that knob, **Bypass** and **Remove**.
   - Bypass switches one ring off without losing its amount: the ring turns grey and the knob stops moving; un-bypassing brings it back exactly as it was. Bypass is saved with the project but is not a DAW parameter. Switching it on or off never clicks.

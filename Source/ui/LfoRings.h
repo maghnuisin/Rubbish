@@ -14,11 +14,12 @@ namespace rubbish
         with a dot at each end: a solid dot at the end you drag, and a hollow dot at
         the other end (the knob's own position when the LFO is Unipolar).
 
-        Grab a ring and drag up or down to set the amount: dragging down shrinks it
-        to 0% and then grows it the opposite way, in one motion (Shift for fine).
-        Hover to see the amount. A bypassed ring is grey and moves nothing.
-        Only the rings themselves catch the mouse, so the knob in the middle still
-        works normally; right-clicking anywhere on the knob opens showLfoMenu(). */
+        With one LFO on the knob, the knob's own position dot is the handle: pull it
+        up or down to set the amount. With two or more, grab each ring instead.
+        Dragging down shrinks the amount to 0% and then grows it the opposite way,
+        in one motion (Shift for fine). Hover to see the amount. A bypassed ring is
+        grey and moves nothing. Everywhere else the mouse goes through to the knob;
+        right-clicking anywhere on the knob opens showLfoMenu(). */
     class LfoRings final : public juce::Component,
                            public juce::SettableTooltipClient,
                            private juce::Timer
@@ -58,6 +59,13 @@ namespace rubbish
         bool isVisible (int lfoIndex) const;
         float getAmount (int lfoIndex) const;
         int findRingAt (juce::Point<float> position) const;
+        int findHandleAt (juce::Point<float> position) const;
+        int countVisible() const;
+        int findOnlyVisible() const;
+        juce::Point<float> getKnobDotCentre() const;
+        float getKnobDotRadius() const;
+        void setHoveredHandle (int lfoIndex);
+        void paintDotHighlight (juce::Graphics& g) const;
         void paintRing (juce::Graphics& g, int lfoIndex, int ringNumber) const;
         void paintEndDot (juce::Graphics& g, juce::Point<float> centre, float radius, float proportion,
                           juce::Colour colour, bool solid) const;
@@ -78,6 +86,7 @@ namespace rubbish
         static constexpr float endDotRadius = 3.5f;
         static constexpr float pixelsForFullAmount = 150.0f; // dragging this far up goes from 0% to +100%
         static constexpr float fineDragScale = 0.1f;
+        static constexpr float dotGrabMargin = 3.0f; // pixels around the knob's dot that still grab it
 
         LfoConnectionStore& connections;
         juce::Slider& knob;
@@ -85,6 +94,7 @@ namespace rubbish
         std::array<RingParameters, numLfos> rings;
 
         int draggedLfo = -1;
+        int hoveredLfo = -1;
         float dragAmount = 0.0f; // kept unrounded, so slow drags still add up
         float lastDragY = 0.0f;
         bool dropHighlight = false;

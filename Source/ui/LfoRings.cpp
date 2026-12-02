@@ -98,8 +98,20 @@ namespace rubbish
             if (isVisible (lfo))
                 paintRing (g, lfo, ringNumber++);
 
+        if (countVisible() == 1 && (hoveredLfo >= 0 || draggedLfo >= 0))
+            paintDotHighlight (g);
+
         if (draggedLfo >= 0)
             paintDragReadout (g);
+    }
+
+    // A ring in the LFO's colour around the knob's dot shows it can be pulled.
+    void LfoRings::paintDotHighlight (juce::Graphics& g) const
+    {
+        const auto lfo = findOnlyVisible();
+        const auto size = 2.0f * (getKnobDotRadius() + 2.0f);
+        g.setColour (getRingColour (lfo));
+        g.drawEllipse (juce::Rectangle<float> (size, size).withCentre (getKnobDotCentre()), 2.0f);
     }
 
     float LfoRings::getKnobPosition() const
@@ -181,6 +193,40 @@ namespace rubbish
                + (connections.isBypassed (lfoIndex, targetIndex) ? " (bypassed)" : "");
     }
 
+    int LfoRings::countVisible() const
+    {
+        int count = 0;
+
+        for (int lfo = 0; lfo < numLfos; ++lfo)
+            if (isVisible (lfo))
+                ++count;
+
+        return count;
+    }
+
+    int LfoRings::findOnlyVisible() const
+    {
+        for (int lfo = 0; lfo < numLfos; ++lfo)
+            if (isVisible (lfo))
+                return lfo;
+
+        return -1;
+    }
+
+    // Where LookAndFeel_V4 draws the knob's own position dot.
+    juce::Point<float> LfoRings::getKnobDotCentre() const
+    {
+        const auto radius = getKnobCircle().getWidth() * 0.5f;
+        const auto lineWidth = juce::jmin (8.0f, radius * 0.5f);
+        return getKnobCircle().getCentre().getPointOnCircumference (radius - lineWidth * 0.5f,
+                                                                    angleForProportion (getKnobPosition()));
+    }
+
+    float LfoRings::getKnobDotRadius() const
+    {
+        return juce::jmin (8.0f, getKnobCircle().getWidth() * 0.25f);
+    }
+
     int LfoRings::findRingAt (juce::Point<float> position) const
     {
         const auto distance = position.getDistanceFrom (getKnobCircle().getCentre());
@@ -200,27 +246,51 @@ namespace rubbish
         return -1;
     }
 
+    // With one LFO on the knob, its handle is the knob's own dot and the rest of the
+    // knob turns the knob. With two or more, each ring is grabbed directly.
+    int LfoRings::findHandleAt (juce::Point<float> position) const
+    {
+        const auto visible = countVisible();
+
+        if (visible == 1)
+            return position.getDistanceFrom (getKnobDotCentre()) <= getKnobDotRadius() + dotGrabMargin
+                       ? findOnlyVisible() : -1;
+
+        return visible > 1 ? findRingAt (position) : -1;
+    }
+
     bool LfoRings::hitTest (int x, int y)
     {
-        return findRingAt ({ static_cast<float> (x), static_cast<float> (y) }) >= 0;
+        return findHandleAt ({ static_cast<float> (x), static_cast<float> (y) }) >= 0;
     }
 
     void LfoRings::mouseMove (const juce::MouseEvent& event)
     {
-        const auto lfo = findRingAt (event.position);
+        const auto lfo = findHandleAt (event.position);
         setTooltip (lfo >= 0 ? describe (lfo) + "  (drag up or down to set, right-click for Bypass / Remove)"
                              : juce::String());
-        setMouseCursor (lfo >= 0 ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
+        setMouseCursor (lfo >= 0 ? juce::MouseCursor::UpDownResizeCursor : juce::MouseCursor::NormalCursor);
+        setHoveredHandle (lfo);
+    }
+
+    void LfoRings::setHoveredHandle (int lfoIndex)
+    {
+        if (hoveredLfo != lfoIndex)
+        {
+            hoveredLfo = lfoIndex;
+            repaint();
+        }
     }
 
     void LfoRings::mouseExit (const juce::MouseEvent&)
     {
         setMouseCursor (juce::MouseCursor::NormalCursor);
+        setHoveredHandle (-1);
     }
 
     void LfoRings::mouseDown (const juce::MouseEvent& event)
     {
-        const auto lfo = findRingAt (event.position);
+        const auto lfo = findHandleAt (event.position);
 
         if (lfo < 0)
             return;
