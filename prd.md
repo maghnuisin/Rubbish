@@ -14,25 +14,25 @@ Version 3 moves the movement into its own **LFO section**: three LFOs, all visib
 |---|---|---|---|
 | Drive | 0–36 dB | 6 dB | Input gain into the distortion stage |
 | Push | Off / On | Off | Makes the distortion hotter *and* harder (see Push behaviour below) |
-| Character | Tape / Tube / Heavy / Edge / Grit | Tape | Dropdown menu. See Characters below |
+| Character | Tape / Console / Tube / Sine Shaper / Diode | Tape | Dropdown menu. See Characters below |
 | Clean Low | 20–500 Hz | 20 Hz (effectively off) | Everything below this frequency bypasses the distortion and is recombined cleanly |
 
 ### Characters
-Each Character is modelled on one of Soundtoys Decapitator's styles (measurements in `decapitator-analysis.md`) and changes character as Drive is turned, not just level.
+Rubbish's own designs (December 2026), replacing the Decapitator-modelled set. Tape, Console and Tube start from the original version 1 curves; Sine Shaper and Diode were chosen by ear on the offline test bench. Each adds the "memory" that makes real analog gear react to how it's played (see `.claude/skills/distortion-dsp/` for the research behind each).
 
-| Character | Based on | Sound | How it responds as Drive goes up |
-|---|---|---|---|
-| Tape | A | Warm, soft clipping | Starts with gentle 2nd-harmonic warmth, moves towards odd harmonics as it's pushed, and levels off at a ceiling (squashes like tape rather than getting endlessly dirtier) |
-| Tube | T | Thick, buzzy (asymmetric) | Starts balanced; the asymmetry grows with Drive, so it gets thicker and more even-harmonic the harder it's pushed |
-| Heavy | E | Big, weighty, even-harmonic | Clean at low Drive, then rises steeply. Dominated by the 2nd harmonic (adds weight to bass). No ceiling: keeps getting dirtier all the way up |
-| Edge | N | Clean, then bright and biting | Almost spotless through the lower third of Drive, then breaks up sharply. Odd-harmonic at every setting, with a long bright upper-harmonic tail |
-| Grit | P | Dirty from the start, buzzy | Already adds colour at Drive 0. Even-harmonic and tube-like, but brighter than Tube and the most distortion of any Character without Push |
+| Character | Sound | What makes it behave like the real thing |
+|---|---|---|
+| Tape | Warm, soft clipping (tanh); odd harmonics; levels off rather than getting endlessly dirtier | **Bloom:** loud sustained passages ease the drive back slightly (up to ~3 dB), so it squashes and breathes. **Self-erasure:** the top end softens as Drive rises (inaudible at Drive 0, about 9 kHz at full Drive) |
+| Console | Stays clean, then bends over firmly; punchy and forward | **Transformer:** a saturating iron-core stage in front, so the low end (below ~150 Hz) saturates first, adding weight and a touch of even harmonics in the bass |
+| Tube | Thick, buzzy (lopsided, even harmonics) | **Grid clamping:** loud peaks charge the coupling capacitor (about 10 ms in, 100 ms out), shifting the wave so sustained loud notes clip harder on one side than the first moment of a hit. Keeps its even-harmonic weight all the way up |
+| Sine Shaper | Massive-style wavefolder: warm at Drive 0, a first fold by mid-Drive, two folds each side at full Drive; glassy and metallic | Left and right fold separately, which makes it wide (owner's choice) |
+| Diode | Serum-style diode clipper: firm but smooth, gets thick and square rather than fizzy | Solved as the real circuit (resistor, capacitor, two silicon diodes), so it rounds its corners more the harder it's driven |
 
 ### Push behaviour
-Modelled on Decapitator's Punish. Push is not just extra gain:
-- **Hotter:** adds +20 dB extra drive. With Push on, Drive at minimum sounds about as distorted as Drive at its midpoint with Push off.
-- **Harder:** shifts every Character towards more odd harmonics and a stronger upper-harmonic tail, without changing its basic personality.
-- **Character-specific top end:** Tape's ceiling rises slightly but still levels off; Heavy and Edge keep getting dirtier to maximum Drive; Tube and Grit **fold over** (distortion peaks around 60–70% of Drive, then eases off at the top).
+Push is not just extra gain:
+- **Hotter:** adds +20 dB extra drive (Sine Shaper: 6 dB more folding, because its full 20 dB would fold too fast to keep free of aliasing).
+- **Harder:** Tape blends in a harder knee and darkens further; Console's knee comes in sooner and its transformer works harder; Tube starts more lopsided and clamps harder; Diode's capacitor rounds less, so its corners are sharper.
+- With Push on, Tape, Console and Diode reach their ceiling early, so Drive changes the sound less in the upper half; Tube keeps getting thicker.
 
 ### Filters panel
 | Parameter | Range | Default | Notes |
@@ -97,7 +97,7 @@ Connections (the coloured rings):
 - Supports mono and stereo tracks; no other channel layouts.
 - All parameters are smoothed so moving them never clicks or zips.
 - All parameters are automatable by the DAW, and the full state is saved and restored with the DAW project.
-- Distortion stage is oversampled internally to prevent aliasing (digital fizz). No user control. Latency is reported to the host.
+- Distortion stage is oversampled 8x internally, plus antiderivative antialiasing on each curve, to prevent aliasing (digital fizz). No user control. Latency is reported to the host.
 - Safety limiter on the output: output can never exceed 0 dBFS, however high Drive, Push and Peak are set.
 - Filter resonance must never become unstable or blow up at any setting, including 100% Peak with Push on.
 - Dynamics Restore and Filter Follow share one input-loudness tracker with a fixed, tuned reaction speed (no user control).
@@ -122,8 +122,9 @@ Connections (the coloured rings):
 - Bells stay stable at every setting, including all three at +24 dB with Push on.
 - Switching Character or Push crossfades so it never clicks.
 - No Character ever collapses to silence: a quiet signal at full Drive and Push stays clearly audible.
-- Projects saved with the old Character list open on the nearest new Character: Tape → Tape, Tube → Tube, Console → Edge, Synth → Heavy.
-- Character acceptance (sine test): with a ~44 Hz sine at about −22 dBFS peak, each Character's Drive sweep (Push off and on) follows the shape and trend of its Decapitator reference curve in `decapitator-analysis.md`, not exact values.
+- Projects saved with an older Character list open on the nearest current Character. From versions 1–2 (Tape / Console / Tube / Synth): Synth → Diode, the rest unchanged. From the Decapitator-study list (Tape / Tube / Heavy / Edge / Grit): Heavy → Tube, Edge → Console, Grit → Tube.
+- Character checks (`tools/character-check`): every Character stays finite with extreme input, gives silence for silence, keeps a −40 dBFS note clearly audible at full Drive and Push, and keeps aliasing on a ~5 kHz note at full Drive (Push off and on) below −90 dB relative to the note.
+- The analog-memory effects (Tape bloom, Tube clamping) are fixed parts of each Character's sound, not a level control: "Touch" (louder input = more distortion as a feature) stays out of scope.
 - Sound-quality acceptance: in blind, volume-matched listening tests on drums, bass, vocals and synth, each Character is judged musically usable, with no audible aliasing at any Drive setting.
 
 ## Interface Layout

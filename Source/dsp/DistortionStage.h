@@ -32,7 +32,7 @@ namespace rubbish
         using DcBlocker = juce::dsp::ProcessorDuplicator<juce::dsp::IIR::Filter<float>,
                                                          juce::dsp::IIR::Coefficients<float>>;
 
-        static constexpr size_t oversamplingStages = 2; // 2 stages of 2x = 4x
+        static constexpr size_t oversamplingStages = 3; // 3 stages of 2x = 8x: with antiderivative antialiasing this keeps every Character, even the Diode at full Drive + Push, clear of audible aliasing
         static constexpr double driveRampSeconds = 0.05;
         static constexpr float dcBlockerHz = 10.0f;
 

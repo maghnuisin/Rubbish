@@ -10,6 +10,12 @@ Status key: 🔴 open · 🟡 in progress · ✅ done · 📋 → prd v2 · 📋
 
 <!-- sessions below, newest first -->
 
+## 2026-12-02: new Characters (no listening yet)
+
+| # | Type | Status | What I noticed (owner's words) | Source & settings | Priority | Notes / outcome |
+|---|---|---|---|---|---|---|
+| 1 | Idea | 🟡 in progress | "Lets revert to the old distortion models. but only console, tape and tube. Ensure they are up to industry standards…" + "and the diode we previously modeled after serum" (Sine Shaper too) | — | not yet set | Built: Tape, Console, Tube, Sine Shaper, Diode with analog memory, antiderivative antialiasing and 8x oversampling. Heavy/Edge/Grit removed. **To hear:** quit and reopen Logic; Desktop → rubbish Test files → New Characters (bass F2, Drive 0 to 10). |
+
 ## 2026-11-26: listening test of the new Characters, Logic
 
 | # | Type | Status | What I noticed (owner's words) | Source & settings | Priority | Notes / outcome |

@@ -6,6 +6,34 @@ Read this at the start of every session. Add an entry at the end of every sessio
 
 ---
 
+## 2026-12-02 — Our own Characters: Tape, Console, Tube, Sine Shaper, Diode
+
+**What changed**
+- Owner chose to drop the Decapitator-modelled Characters (Heavy, Edge, Grit) and go back to the original Tape, Console and Tube, plus the Sine Shaper and Diode from the test bench, all brought up to industry standard with "analog memory".
+- New code: one class per Character (`Source/dsp/TapeModel`, `ConsoleModel`, `TubeModel`, `SineShaperModel`, `DiodeModel`), a per-channel `CharacterBank`, and helpers in `ModelHelpers.h`. `CharacterVoicing` and `Waveshapers` removed.
+  - Tape: tanh plus bloom (output-level envelope eases drive ~3 dB max) and highs that soften with Drive (30 kHz → ~9 kHz). Push blends in a hard knee and darkens further.
+  - Console: the v1 cubic knee, plus a transformer stage that saturates the lows (<150 Hz) first. Push: earlier knee, more transformer.
+  - Tube: the v1 biased tanh, plus grid clamping (peaks charge the coupling cap in proportion to overshoot, 10 ms in / 100 ms out). Sustained loud notes get much thicker (2nd harmonic −20 → −12 dB at Drive 30). Push: more lopsided, harder clamp.
+  - Sine Shaper: the bench version the owner kept (wide). Push adds 6 dB of folding, not 20, to stay alias-free.
+  - Diode: the circuit model from the bench, with a guard so extreme input can't overflow the solver. Push: sharper corners.
+- Every curve now uses first-order antiderivative antialiasing, and the distortion stage went from 4x to 8x oversampling. On a 5 kHz note at full Drive, the worst alias tone went from −28…−78 dB to −96…−121 dB. CPU: Diode ~7% of a core in stereo, the others 0.6–3%.
+- Old projects: Synth → Diode; Heavy → Tube, Edge → Console, Grit → Tube.
+- New `tools/character-check/` (tests the plugin's own Character code). The bench can render the plugin's Characters. prd.md, README, case-study note, screenshot and the distortion-dsp skill's code map updated.
+- Built and installed with no warnings; **auval passed**. pluginval isn't installed on this Mac, so it hasn't been run.
+- Listening files: Desktop → rubbish Test files → `New Characters (bass F2, Drive 0 to 10)`: each Character with Push off and on, loudness-matched to P and P + Punish.
+
+**Decisions (owner)**
+- Depth: "analog memory" (not plain fixed curves, not full circuit models). Push = +20 dB and harder. Sine Shaper and Diode added as Characters 4 and 5.
+
+**Open questions**
+- Character automation lanes in old projects may land on different Characters (the list changed again).
+- With Push on, Tape, Console and Diode reach their ceiling early, so Drive does little in the upper half.
+- DSP check: processBlock and everything it calls still allocate nothing and take no locks. The banks are sized in prepare; switching Character only resets the incoming model's state.
+
+**Next**
+- Owner: quit and reopen Logic, try all five Characters on bass and drums, Push off and on, and listen to the files above.
+- Install pluginval and run it at strictness 10.
+
 ## 2026-11-27 — Hunting P's "fizz and phaser"
 
 **What changed**

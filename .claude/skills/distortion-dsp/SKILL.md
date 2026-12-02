@@ -49,12 +49,12 @@ Ground rules that come from the project and still apply here:
 - **Prefer the cheapest change that tests the idea:** an offline render with changed numbers before a code-structure change, and a code-structure change before a new feature. Ask the owner before anything prd.md doesn't cover (CLAUDE.md).
 - **Real-time rules still apply** (CLAUDE.md): no allocation, locks or blocking in `processBlock()`; `juce::SmoothedValue` on every audio parameter; report oversampling latency; safety limiter last; filters stable at all settings.
 
-## Rubbish map (where this knowledge lands in the code, as of 2026-11-27)
+## Rubbish map (where this knowledge lands in the code, as of 2026-12-02)
 
-- `Source/dsp/Waveshapers.cpp` holds the Character curve: soft clip x/(1+|x|^h)^(1/h), with a bias capped at a fraction of the tracked signal peak, the centre offset subtracted, and normalisation.
-- `Source/dsp/CharacterShaper.cpp` handles Drive/Push glides (50 ms `SmoothedValue`s), recomputes curve settings every 16 samples at the oversampled rate, crossfades Characters over 30 ms, and runs the peak follower that limits the bias (0.1 s release).
-- `Source/dsp/CharacterVoicing.cpp` holds the per-Character numbers (sensitivity, bias terms, hardness, Push terms, bias limit).
-- `Source/dsp/DistortionStage.cpp` applies drive gain (50 ms ramp), then `juce::dsp::Oversampling` (2 stages = 4x, FIR equiripple, max quality, integer latency), then shaper and Spread, then downsampling and a first-order 10 Hz DC-blocking high-pass.
-- Fit history and P measurements are in `decapitator-analysis.md` and `measurements/*.csv`. Reference recordings are in `~/Desktop/rubbish Test files/`.
+- Characters (Tape, Console, Tube, Sine Shaper, Diode) are one plain-C++ class each: `Source/dsp/TapeModel`, `ConsoleModel`, `TubeModel`, `SineShaperModel`, `DiodeModel`, with shared helpers (log-cosh, first-order ADAA, TPT one-pole, envelope follower) in `ModelHelpers.h`. They build without JUCE, so tools can compile them.
+- `Source/dsp/CharacterBank.cpp` holds one of each model per channel. `CharacterShaper.cpp` glides Drive/Push (50 ms), refreshes model settings every 16 samples at the oversampled rate, crossfades Characters over 30 ms, and resets the incoming model's memory on a switch.
+- `Source/dsp/DistortionStage.cpp` applies the drive gain (50 ms ramp), then `juce::dsp::Oversampling` (3 stages = 8x, FIR equiripple, max quality, integer latency), then shaper and Spread, then downsampling and a first-order 10 Hz DC-blocking high-pass.
+- `tools/character-check/check.cpp` compiles the plugin's models and reports stability, silence, quiet-note level, THD/H2/H3 vs Drive, aliasing at 5 kHz, Tube memory and CPU. `tools/distortion-bench/` renders listening files (with `-DWITH_RUBBISH_MODELS` it uses the plugin's Characters).
+- The earlier Decapitator-fitted Characters (Heavy, Edge, Grit, and Tape/Tube voicings) are in git history before 2026-12-02; fit history is in `decapitator-analysis.md`, `measurements/` and `analysis/`.
 
 Verify these details against the code before relying on them; they will drift.

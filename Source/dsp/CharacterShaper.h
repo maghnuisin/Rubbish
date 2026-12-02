@@ -1,6 +1,6 @@
 #pragma once
 
-#include "CharacterVoicing.h"
+#include "CharacterBank.h"
 
 #include <juce_dsp/juce_dsp.h>
 
@@ -8,10 +8,10 @@
 
 namespace rubbish
 {
-    /** Applies the selected Character curve to every sample. The curve follows Drive
-        and Push (Push makes it harder as well as hotter), so the sound changes character
-        as Drive is turned, not just level. Changing Character crossfades from the old
-        curve to the new one, and Drive and Push glide, so nothing ever clicks. */
+    /** Runs the selected Character on every sample (at the oversampled rate). Each Character
+        follows Drive and Push (Push makes it harder as well as hotter), and Drive and Push
+        glide, so nothing zips. Changing Character crossfades from the old model to the new
+        one over 30 ms, so nothing clicks. */
     class CharacterShaper
     {
     public:
@@ -22,24 +22,20 @@ namespace rubbish
         void process (juce::dsp::AudioBlock<float>& block) noexcept;
 
     private:
-        void refreshCurveSettings (int samplesToAdvance) noexcept;
-        float trackPeak (size_t channel, float x) noexcept;
-        float shapeSample (float x, float peak, float fadeToCurrent) const noexcept;
+        void refreshDrive (int samplesToAdvance) noexcept;
+        float shapeSample (CharacterBank& bank, float x, float fadeToCurrent) noexcept;
 
         static constexpr double crossfadeSeconds = 0.03;
         static constexpr double driveGlideSeconds = 0.05; // matches the drive gain ramp
-        static constexpr double peakReleaseSeconds = 0.1;
-        static constexpr int samplesPerSettingsUpdate = 16;
+        static constexpr int samplesPerDriveUpdate = 16;
 
         Character current = Character::tape;
         Character previous = Character::tape;
         juce::SmoothedValue<float> crossfade { 1.0f };
 
         juce::SmoothedValue<float> driveDb, totalDb, push;
-        CurveSettings currentSettings, previousSettings;
-        int samplesUntilSettingsUpdate = 0;
+        int samplesUntilDriveUpdate = 0;
 
-        std::vector<float> peaks;
-        float peakRelease = 0.0f;
+        std::vector<CharacterBank> banks; // one per channel
     };
 }

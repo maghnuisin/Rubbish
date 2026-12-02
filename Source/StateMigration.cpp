@@ -62,14 +62,30 @@ namespace rubbish
     namespace
     {
         const juce::Identifier characterChoicesProperty { "characterChoices" };
-        constexpr int currentCharacterChoices = 2; // 1 = Tape/Console/Tube/Synth, 2 = Tape/Tube/Heavy/Edge/Grit
 
-        int newCharacterIndex (int oldIndex)
+        // Saved Character lists, oldest first. A project saved without the tag is list 1.
+        // 1 = Tape / Console / Tube / Synth (versions 1-2)
+        // 2 = Tape / Tube / Heavy / Edge / Grit (the Decapitator study, Nov 2026)
+        // 3 = Tape / Console / Tube / Sine Shaper / Diode (current)
+        constexpr int currentCharacterChoices = 3;
+
+        constexpr int tape = 0, console = 1, tube = 2, diode = 4;
+
+        int characterIndexFromList1 (int oldIndex)
         {
-            constexpr int tape = 0, tube = 1, heavy = 2, edge = 3;
-            constexpr int oldToNew[] { tape, edge, tube, heavy }; // Tape, Console, Tube, Synth
-
+            constexpr int oldToNew[] { tape, console, tube, diode }; // Synth's hard knee -> Diode
             return juce::isPositiveAndBelow (oldIndex, 4) ? oldToNew[oldIndex] : tape;
+        }
+
+        int characterIndexFromList2 (int oldIndex)
+        {
+            constexpr int oldToNew[] { tape, tube, tube, console, tube }; // Heavy, Grit -> Tube; Edge -> Console
+            return juce::isPositiveAndBelow (oldIndex, 5) ? oldToNew[oldIndex] : tape;
+        }
+
+        int newCharacterIndex (int savedList, int oldIndex)
+        {
+            return savedList <= 1 ? characterIndexFromList1 (oldIndex) : characterIndexFromList2 (oldIndex);
         }
     }
 
@@ -80,13 +96,15 @@ namespace rubbish
 
     void upgradeCharacterChoices (juce::ValueTree& state)
     {
-        if (static_cast<int> (state.getProperty (characterChoicesProperty, 1)) >= currentCharacterChoices)
+        const auto savedList = static_cast<int> (state.getProperty (characterChoicesProperty, 1));
+
+        if (savedList >= currentCharacterChoices)
             return;
 
         if (auto character = findParam (state, ParamIDs::character); character.isValid())
         {
             const auto oldIndex = juce::roundToInt (static_cast<float> (character.getProperty (valueProperty)));
-            character.setProperty (valueProperty, newCharacterIndex (oldIndex), nullptr);
+            character.setProperty (valueProperty, newCharacterIndex (savedList, oldIndex), nullptr);
         }
 
         markCurrentCharacterChoices (state);

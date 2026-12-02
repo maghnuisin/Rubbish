@@ -2,6 +2,10 @@
 // with Drive swept 0->10 (same ramp as the Logic P recordings), 8x oversampled,
 // then matches loudness window by window to a reference recording.
 // Usage: bench <model> <input.wav> <reference.wav> <out.wav> [inputGainDb]
+// Models: sine, diode (research versions), and, when built with the plugin's code,
+// tape / console / tube / sineshaper / diode... see build line below. PUSH=1 turns Push on.
+// Build with the plugin's Characters:
+//   clang++ -std=c++17 -O3 -DWITH_RUBBISH_MODELS -I../../Source/dsp bench.cpp ../../Source/dsp/*Model.cpp ../../Source/dsp/CharacterBank.cpp -o bench
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -10,6 +14,10 @@
 #include <functional>
 #include <string>
 #include <vector>
+
+#ifdef WITH_RUBBISH_MODELS
+#include "CharacterBank.h"
+#endif
 
 struct Audio { int rate = 48000; int channels = 1; std::vector<std::vector<double>> ch; };
 
@@ -178,8 +186,37 @@ static Model makeDiodeClipper(int oversampledRate)
     };
 }
 
+#ifdef WITH_RUBBISH_MODELS
+// The plugin's own Characters (Source/dsp), driven like DistortionStage: Drive 0..36 dB
+// (+20 dB with PUSH=1) applied as gain, settings refreshed every 16 samples.
+static Model makeRubbishCharacter(rubbish::Character character)
+{
+    struct State { rubbish::CharacterBank bank; int countdown = 0; float gain = 1.0f; };
+    auto s = std::make_shared<State>();
+    const float push = getenv("PUSH") ? 1.0f : 0.0f;
+    s->bank.prepare(48000.0 * kOs);
+    return [s, character, push](double x, double drive)
+    {
+        if (--s->countdown <= 0)
+        {
+            const float driveDb = (float) (drive * 36.0);
+            const rubbish::DriveState state { driveDb, driveDb + 20.0f * push, push };
+            s->bank.setDrive(character, state);
+            s->gain = (float) dbToGain(state.totalDb);
+            s->countdown = 16;
+        }
+        return (double) s->bank.process(character, (float) x * s->gain);
+    };
+}
+#endif
+
 static Model makeModel(const std::string& name)
 {
+#ifdef WITH_RUBBISH_MODELS
+    const char* characters[] = { "tape", "console", "tube", "sineshaper", "diode" };
+    for (int i = 0; i < rubbish::numCharacters; ++i)
+        if (name == characters[i]) return makeRubbishCharacter((rubbish::Character) i);
+#endif
     if (name == "sine") return makeSineShaper();
     if (name == "diode") return makeDiodeClipper(48000 * kOs);
     fprintf(stderr, "unknown model %s\n", name.c_str()); exit(1);

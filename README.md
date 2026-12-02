@@ -8,7 +8,7 @@ Built with C++17 and the [JUCE](https://juce.com) framework by Idiot Audio. Meas
 
 ![Rubbish plugin window](docs/images/rubbish-ui.png)
 
-**Case study:** [Matching a commercial saturator with data](docs/case-study.md). It covers how recordings, harmonic analysis and listening tests found why the Grit distortion didn't sound like its reference, and cut the error on the main harmonics from about 12 dB to about 4 dB.
+**Case study:** [Matching a commercial saturator with data](docs/case-study.md). It covers how recordings, harmonic analysis and listening tests found why an earlier distortion (Grit) didn't sound like its reference, and cut the error on the main harmonics from about 12 dB to about 4 dB.
 
 [![Harmonic maps of the reference and two Grit versions](docs/images/harmonic-maps-175hz.png)](docs/case-study.md)
 
@@ -19,15 +19,15 @@ Built with C++17 and the [JUCE](https://juce.com) framework by Idiot Audio. Meas
 ## What it does
 
 ### Drive: five distortion Characters
-Each Character responds to how hard it is driven, not only in level. Turning Drive up changes which harmonics come through, so the tone changes as well as the amount.
+Each Character pairs a distortion curve with the "memory" that makes real analog gear react to how it's played, so a hit and a held note don't distort the same way.
 
-| Character | Sound |
-|---|---|
-| **Tape** | Warm, soft clipping that squashes rather than getting endlessly dirtier |
-| **Tube** | Thick and buzzy; the lopsidedness (and the even-harmonic weight) grows with Drive |
-| **Heavy** | Clean at first, then big and weighty, dominated by the 2nd harmonic |
-| **Edge** | Almost spotless at low Drive, then bright and biting |
-| **Grit** | Dirty from the start, with a tone that keeps evolving as Drive rises |
+| Character | Sound | Analog behaviour modelled |
+|---|---|---|
+| **Tape** | Warm, soft clipping that squashes rather than getting endlessly dirtier | Bloom (sustained loud passages ease the drive back) and self-erasure (highs soften as it's pushed) |
+| **Console** | Clean, then a firm bend; punchy and forward | An iron-core transformer that saturates the low end first, for weight |
+| **Tube** | Thick and buzzy, with lopsided even-harmonic weight | Grid clamping: loud peaks charge the coupling capacitor, so sustained notes clip harder on one side than the first moment of a hit |
+| **Sine Shaper** | A wavefolder: warm, then folding into glassy, metallic tones | Left and right fold independently for width |
+| **Diode** | Firm but smooth; goes thick and square rather than fizzy | The diode-clipper circuit itself (resistor, capacitor, two silicon diodes), solved sample by sample |
 
 - **Push** adds 20 dB of extra drive *and* hardens the curve.
 - **Clean Low** splits off the bass below a chosen frequency and passes it around the distortion untouched, so low end stays tight.
@@ -53,8 +53,9 @@ Three EQ bells after the distortion that sweep by themselves, so a held note kee
 
 The parts that took the most engineering:
 
-- **Distortion matched against a commercial reference.** Each Character was fitted by computer search to measurements of a well-known hardware-style saturator, recorded in Logic: total distortion, the balance of the 2nd to 5th harmonics, the upper-harmonic "tail", and maps of every harmonic up to the 40th across the whole Drive range. The write-up is in the [case study](docs/case-study.md). A reproducible Python pipeline (NumPy/SciPy) that measures the recordings, models every version of the distortion and draws the figures is in [`analysis/`](analysis). The raw development notebook is [`decapitator-analysis.md`](decapitator-analysis.md).
-- **Clean distortion with no digital fizz.** The distortion stage runs 4x oversampled (`juce::dsp::Oversampling`), its latency is reported to the host, and a DC blocker removes the offset that lopsided curves create.
+- **Distortion designed from the research literature.** Each Character is its own small C++ class ([`Source/dsp/`](Source/dsp)) built on published techniques: envelope-driven bias for valve grid clamping (Pakarinen & Yeh, 2009), a zero-delay-feedback filter for moving tone controls (Zavalishin), and an implicit trapezoidal + Newton solver for the diode circuit (Yeh, Abel & Smith, DAFx-07). [`tools/character-check/`](tools/character-check) compiles the plugin's own Character code and tests stability with extreme input, silence, quiet notes at full Drive, aliasing, the Tube's memory and CPU cost.
+- **Measured against a commercial reference.** An earlier set of Characters was fitted by computer search to measurements of a well-known hardware-style saturator, recorded in Logic: total distortion, the balance of the 2nd to 5th harmonics, the upper-harmonic "tail", and maps of every harmonic up to the 40th across the whole Drive range. The write-up is in the [case study](docs/case-study.md). A reproducible Python pipeline (NumPy/SciPy) that measures the recordings, models every version of the distortion and draws the figures is in [`analysis/`](analysis). The raw development notebook is [`decapitator-analysis.md`](decapitator-analysis.md).
+- **Clean distortion with no digital fizz.** The distortion stage runs 8x oversampled (`juce::dsp::Oversampling`), and every curve also uses first-order antiderivative antialiasing (Parker et al., DAFx-16). On a 5 kHz note at full Drive, the strongest alias tone stays at least 96 dB below the note. Latency is reported to the host, and a DC blocker removes the offset that lopsided curves create.
 - **Nothing clicks or zips.** Every audio parameter glides (`juce::SmoothedValue`), and changing Character or Push crossfades between curves.
 - **Strict real-time rules.** The audio thread does no memory allocation, locking or blocking.
 - **Stable resonant filters** at every setting, including full resonance into full distortion and filters swept by LFOs at full speed.
@@ -62,9 +63,7 @@ The parts that took the most engineering:
 - **Clean architecture.** One class per DSP block ([`Source/dsp/`](Source/dsp)); the processor only wires the blocks together, and the UI ([`Source/ui/`](Source/ui)) talks to the audio side only through parameters.
 
 ### Distortion research bench
-[`tools/distortion-bench/`](tools/distortion-bench) is a standalone C++ tool for designing new distortion models offline before they go into the plugin. It runs a recording through a candidate model with Drive swept from 0 to 10, 8x oversampled, then matches its loudness moment by moment to a reference recording for a fair blind comparison. Models so far:
-- a Massive-style **sine shaper** (wavefolder) with antiderivative anti-aliasing
-- a circuit-level **diode clipper** (resistor, capacitor and silicon diodes), solved with the trapezoidal rule and Newton's method
+[`tools/distortion-bench/`](tools/distortion-bench) is a standalone C++ tool for designing new distortion models offline before they go into the plugin. It runs a recording through a candidate model with Drive swept from 0 to 10, 8x oversampled, then matches its loudness moment by moment to a reference recording for a fair comparison. The Sine Shaper and Diode Characters started here and were chosen by ear; the bench can also run the plugin's own Characters.
 
 ---
 

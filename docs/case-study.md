@@ -4,6 +4,8 @@
 
 **Short answer:** the first model had been fitted to the wrong data in two ways: the wrong input level, and a summary number (total distortion) instead of the recipe of harmonics. Fixing both cut the error on the main harmonics from about 12 dB to about 4 dB. Measuring every harmonic across the whole Drive range then explained an effect a listener noticed (a "notch sweeping up the spectrum" while turning Drive) that the summary numbers couldn't see. The data also showed that no single version wins on every measure, so the final pick was made by ear among measured candidates.
 
+> **Note (December 2026):** Grit and the other Decapitator-modelled Characters have since been retired in favour of Rubbish's own designs (Tape, Console, Tube, Sine Shaper, Diode). This page documents the measurement process.
+
 All numbers and figures on this page come from [`analysis/`](../analysis) and can be reproduced in about 20 seconds.
 
 ---
