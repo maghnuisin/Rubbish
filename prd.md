@@ -5,7 +5,7 @@ A stereo distortion/saturation effect inspired by the warmth of tape and tube sa
 
 Version 2 adds **Twist**: three EQ bells that move by themselves after the distortion, each driven by its own LFO, so a held note keeps twisting and evolving (inspired by Leon Switch, "Midrange Bass With Ableton Stock Plugins").
 
-Version 3 moves the movement into its own **LFO section**: three LFOs, all visible at once, that can be dragged onto any knob in Rubbish (Serum-style, simplified), with a coloured ring on the knob to set how much it moves. Each LFO gets a Curve so it can rise faster than it falls or vice versa, plus Smooth, Jitter, Offset and Unipolar.
+Version 3 moves the movement into its own **LFO section**: four LFOs, all visible at once, that can be dragged onto any knob in Rubbish (Serum-style, simplified), with a coloured ring on the knob to set how much it moves. LFOs 1–3 start on the three bells; LFO 4 is free for anything (e.g. Drive). Each LFO's shape is drawn on its own display, Serum-style: add and move points, bend each section inwards or outwards, snap to a grid, and set its Length up to 8 bars (e.g. a two-bar alternating pattern, or a simple shape repeating every 1/16). Plus Smooth, Jitter, Offset and Unipolar. Two more LFOs (5 and 6) are planned for a later version.
 
 ## Features
 
@@ -59,19 +59,34 @@ Per bell (3 bells, each with its own colour; defaults listed as Bell 1 / Bell 2 
 Each bell's Freq comes with its matching LFO already connected (LFO 1 → Bell 1 Freq, LFO 2 → Bell 2 Freq, LFO 3 → Bell 3 Freq) at 0%, so nothing moves until the ring is dragged. Version 2's per-bell Move, Shape, Speed, Start and shared Sync are replaced by the LFO section.
 
 ### LFO section (new in version 3)
-Per LFO (3 LFOs, coloured to match Bells 1, 2 and 3; defaults listed as LFO 1 / LFO 2 / LFO 3):
+Four LFOs. LFOs 1–3 are coloured to match Bells 1, 2 and 3; LFO 4 is white and starts connected to nothing. Defaults listed as LFO 1 / LFO 2 / LFO 3 / LFO 4:
 | Parameter | Range | Default | Notes |
 |---|---|---|---|
-| Shape | Smooth / Triangle / Ramp / Random wander | Smooth / Smooth / Smooth | LFO shape |
-| Curve | −100% to +100% | 0% | 0% = even; positive = rises fast, falls slowly; negative = rises slowly, falls fast |
-| Sync | Off / On | On | Each LFO has its own Sync. On = Speed locks to the DAW tempo and song position |
-| Speed (Sync on) | 1/16T, 1/16, 1/16D, 1/8T, 1/8, 1/8D, 1/4T, 1/4, 1/4D, 1/2T, 1/2, 1/2D, 1, 2, 4, 8 bars | 1 bar / 2 bars / 1/2 | Shortest to longest. T = triplet (⅔ length), D = dotted (1½ × length) |
-| Speed (Sync off) | 0.01–10 Hz | 0.5 / 0.3 / 0.8 Hz | One Speed knob shows whichever applies |
-| Start | 0–360° | 0° / 120° / 240° | LFO start phase |
+| Mode | Draw / Random | Draw | Draw = plays the shape drawn on the display; Random = a smooth random wander (cannot be drawn) |
+| Starting shape | Smooth / Triangle / Ramp up / Ramp down / Square | Smooth (all four) | Picking one loads it onto the display as editable points, replacing the current drawing (undoable). Not a DAW parameter |
+| Grid | Off / 4 / 8 / 16 / 32 | Off | Divides the drawing's Length into equal steps that points snap to across time. Shift-drag ignores it |
+| Sync | Off / On | On | Each LFO has its own Sync. On = Length locks to the DAW tempo and song position |
+| Length (Sync on) | 1/16T, 1/16, 1/16D, 1/8T, 1/8, 1/8D, 1/4T, 1/4, 1/4D, 1/2T, 1/2, 1/2D, 1, 2, 4, 8 bars | 1 bar / 2 bars / 1/2 / 1/4 | How long one pass through the drawing lasts, shortest to longest. T = triplet (⅔ length), D = dotted (1½ × length) |
+| Speed (Sync off) | 0.01–10 Hz | 0.5 / 0.3 / 0.8 / 1 Hz | One knob shows whichever applies (labelled Length or Speed) |
+| Start | 0–360° | 0° / 120° / 240° / 0° | LFO start phase |
 | Smooth | 0–100% | 0% | Rounds off sharp corners and jumps so they glide |
 | Jitter | 0–100% | 0% | Adds randomness so the movement never repeats exactly |
 | Offset | −100% to +100% | 0% | Shifts the middle of the wobble up or down |
 | Unipolar | Off / On | Off | On = sweeps only one way from the knob's position |
+
+Version 3's Shape dropdown and Curve knob are replaced: Smooth/Triangle/Ramp become starting shapes, Random wander becomes Random mode, and Curve's job is done by bending sections on the display.
+
+LFO display (one per LFO, all four visible at once; works like the Twist display):
+- Shows the drawn shape in the LFO's colour, with a moving dot at the current position.
+- Faint lines mark beats and bars when Sync is on (e.g. at 2 bars, a line at the bar change); Grid lines show when Grid is on.
+- Click an empty spot to add a point (up to 32 points per LFO).
+- Drag a point to move it.
+- Double-click a point to delete it.
+- Each section between two points has a handle at its middle: drag it up to bow the section outwards (convex), down to bow it inwards (concave).
+- Double-click a handle to straighten its section.
+- The first and last points always sit at the same height, so the loop joins up without a jump.
+- Undo button on each display: steps back through that LFO's last 20 drawing changes (points, bends, loading a starting shape). Knob moves are not undone.
+- In Random mode the display shows the wander and can't be drawn on.
 
 Connections (the coloured rings):
 | Parameter | Range | Default | Notes |
@@ -79,8 +94,8 @@ Connections (the coloured rings):
 | Amount (one per LFO per knob) | −100% to +100% | 0% | How far that LFO moves that knob; negative sweeps the opposite way. On a bell's Freq, 100% = ±3 octaves (same as version 2's Move) |
 
 - Knobs that can take an LFO (20): each bell's Freq, Gain and Q; Drive; Clean Low; Low Cut; Low Peak; High Cut; High Peak; Filter Follow; Dynamics Restore; Spread; Mix; Output.
-- No connection limit: every LFO can connect to all 20 knobs at once, and one knob can have rings from all three LFOs.
-- Switches and dropdowns (Push, Character, Twist, Sync, Unipolar, Auto Gain, Delta, Filter Order) and the LFOs' own controls cannot take an LFO.
+- No connection limit: every LFO can connect to all 20 knobs at once, and one knob can have rings from all four LFOs.
+- Switches and dropdowns (Push, Character, Twist, Mode, Starting shape, Grid, Sync, Unipolar, Auto Gain, Delta, Filter Order) and the LFOs' own controls cannot take an LFO.
 
 ### Output panel
 | Parameter | Range | Default | Notes |
@@ -108,15 +123,17 @@ Connections (the coloured rings):
 - An LFO can never push a knob past that knob's own range.
 - With all ring amounts at 0%, Rubbish sounds exactly like version 2 with Move at 0%.
 - With Twist off, LFOs connected to other knobs (e.g. Drive) keep moving them; only the bells are bypassed.
-- Curve bends Smooth, Triangle and Ramp; Random wander ignores Curve.
+- Drawn shapes (points and bends) are saved and restored with the DAW project. They are not DAW-automatable; Length/Speed, Start, Smooth, Jitter, Offset, Unipolar, Mode, Grid and Sync are.
+- Changing the drawing while it plays never clicks: the LFO glides to the new shape.
+- Projects saved before drawn shapes open sounding the same: Smooth/Triangle/Ramp load as that starting shape with the old Curve turned into matching bends; Random wander opens in Random mode.
 - Unipolar with a positive amount sweeps up from the knob's position; with a negative amount, down.
 - Every ring amount is a DAW parameter: automatable, and saved and restored with the DAW project.
 - Moving LFOs never click or zip on any knob, including Output, Mix, Clean Low and the filter cutoffs.
 - Filters and bells stay stable when moved by LFOs at full speed and full amount.
-- Projects saved with version 2 open sounding the same: each bell's Move becomes the ring amount on its Freq, and its Shape, Speed and Start move into the matching LFO (shared Sync copied to all three).
-- With Sync on, LFO positions follow the DAW song position, so the same bar sounds the same on every playback and bounce (Random wander and Jitter included).
+- Projects saved with version 2 open sounding the same: each bell's Move becomes the ring amount on its Freq, and its Shape, Speed and Start move into the matching LFO (shared Sync copied to all three; LFO 4 starts at its defaults).
+- With Sync on, LFO positions follow the DAW song position, so the same bar sounds the same on every playback and bounce (Random mode and Jitter included).
 - With Sync off, LFOs run freely from when playback starts.
-- LFO shape changes are click-free: the Ramp's snap back and any jumps are smoothed.
+- LFO shapes are click-free: the Ramp's snap back, a Square's edges and any drawn jumps are smoothed.
 - Switching Twist on or off never clicks.
 - Twist volume jumps are handled by the existing Auto Gain and safety limiter (no extra Twist level control).
 - Bells stay stable at every setting, including all three at +24 dB with Push on.
@@ -135,8 +152,8 @@ Connections (the coloured rings):
   - Twist toggle at the top of the strip.
 - **Middle row, below the Twist strip:**
   - Left: Bells table, three rows (one per bell, coloured name) with Freq, Gain and Q knobs. Column names appear once, above the rows.
-  - Right: LFO section, three LFO panels side by side, all visible at once (no tabs).
-  - Each LFO panel: coloured drag handle with its name, small picture of the current wave (including Curve), Shape dropdown, Sync toggle, Speed, Curve and Start knobs, Smooth, Jitter and Offset knobs, Unipolar toggle, and a label listing what it is connected to.
+  - Right: LFO section, four LFO panels side by side, all visible at once (no tabs). The layout leaves room for LFOs 5 and 6 to be added later without a redesign.
+  - Each LFO panel: coloured drag handle with its name, its drawable LFO display with an Undo button, Mode switch, Starting shape dropdown, Grid dropdown, Sync toggle, Length/Speed and Start knobs, Smooth, Jitter and Offset knobs, Unipolar toggle, and a label listing what it is connected to.
 - **Assigning LFOs (simplified Serum):**
   - Drag an LFO's handle onto a knob to connect it; a ring in that LFO's colour appears around the knob.
   - Drag the ring to set the amount (either direction from the knob's position). Hovering or dragging a ring shows its amount.
@@ -161,19 +178,23 @@ Connections (the coloured rings):
 - A 4th Twist bell *(shelved for a later version)*
 - A Twist "Tame" compressor knob *(shelved; revisit if loud sweeps sound squashed)*
 - Unison (Voices, Detune, Width) for a Reese from a single sine or square *(shelved for a later version)*
-- Square LFO shape
+- LFOs 5 and 6 *(planned for a later version; room is reserved in the layout)*
+- A shape library (saving drawn shapes to reuse in other projects)
+- Copying a shape from one LFO to another
+- Freehand "pencil" drawing (painting many points at once)
+- Redo in the LFO displays (Undo only)
 - Burst effects *(next version)*: "it can apply drastic and cool effects for short intervals (for example 1/8 note to 1/1 note)… Tape stops and slow downs and bit crush+gate fx. We can use an lfo to control the interval it turns on and off - like a one shot lfo." Effects: Tape stop, Slow down, Bitcrush + Gate, Stutter/Repeat, Reverse, Tape start. Started by both a repeating pattern and a one-shot button.
 - LFO extras: Steps, Hold, Retrigger, Rate multiplier, speeds above 10 Hz *(shelved for a later version)*
 - An LFO moving another LFO's settings
 - A switch to put Twist before or after Drive
 - An extra drive-and-squash stage after Twist *(owner chose more LFO options instead)*
 - Surprise me / randomise
-- Filter-curve or other visual displays, except the Twist display
+- Filter-curve or other visual displays, except the Twist display and the LFO displays
 - Custom artwork or branded hardware look
 - Preset browser or built-in preset library
-- Step sequencers or any automatic modulation besides Filter Follow and the three LFOs
+- Step sequencers or any automatic modulation besides Filter Follow and the four LFOs
 - Sidechain input
-- A/B comparison and in-plugin undo/redo
+- A/B comparison and in-plugin undo/redo (except Undo in the LFO displays)
 - MIDI learn
 - Surround or multichannel layouts
 - User-adjustable oversampling or reaction speeds

@@ -8,6 +8,18 @@ Read this at the start of every session. Add an entry at the end of every sessio
 
 ## 2026-12-02 — Our own Characters: Tape, Console, Tube, Sine Shaper, Diode
 
+**Later the same day: LFO section redesigned (plan only, no code)**
+- prd.md updated with the owner's new LFO design:
+  - **4 LFOs** (LFOs 1–3 on the bells, LFO 4 white and free, e.g. for Drive), all visible at once. Room is left in the layout for LFOs 5 and 6 in a later version.
+  - **Drawn shapes, Serum-style**, each on its own display: click to add a point, drag to move, double-click to delete, drag a section's middle handle to bend it inwards/outwards, up to 32 points, Grid (Off/4/8/16/32) to snap, Undo (last 20 drawing changes).
+  - Shape menu becomes **starting shapes** (Smooth, Triangle, Ramp up/down, Square). The **Curve knob is removed** (bending replaces it). Random wander becomes a **Draw / Random** switch.
+  - Speed (Sync on) is renamed **Length**: how long one pass of the drawing lasts, 1/16T to 8 bars. Beat/bar lines show on the display.
+  - Square shape is now allowed. Left out for now: LFOs 5–6, shape library, copying shapes between LFOs, freehand pencil drawing, redo.
+- Old projects must open sounding the same (Curve becomes bends; Random wander becomes Random mode).
+
+**Next (LFO work)**
+- Build version 3 stage 2 against the new LFO plan: engine changes first (drawn shapes, LFO 4), then the LFO panels and displays.
+
 **What changed**
 - Owner chose to drop the Decapitator-modelled Characters (Heavy, Edge, Grit) and go back to the original Tape, Console and Tube, plus the Sine Shaper and Diode from the test bench, all brought up to industry standard with "analog memory".
 - New code: one class per Character (`Source/dsp/TapeModel`, `ConsoleModel`, `TubeModel`, `SineShaperModel`, `DiodeModel`), a per-channel `CharacterBank`, and helpers in `ModelHelpers.h`. `CharacterVoicing` and `Waveshapers` removed.
