@@ -19,6 +19,8 @@ namespace rubbish
         static constexpr int numColumns = 4;
         static std::array<juce::Rectangle<int>, numColumns> getColumns (juce::Rectangle<int> row);
 
+        static const juce::StringArray& getColumnNames();
+
     private:
         static constexpr int nameWidth = 56;
 

@@ -44,6 +44,13 @@ namespace rubbish
         resized();
     }
 
+    void LabelledKnob::hideName()
+    {
+        nameHidden = true;
+        nameLabel.setVisible (false);
+        resized();
+    }
+
     void LabelledKnob::enableLfoRings (LfoConnectionStore& connections)
     {
         const auto target = getModTargetIDs().indexOf (parameterId);
@@ -98,7 +105,8 @@ namespace rubbish
         }
 
         auto area = getLocalBounds();
-        nameLabel.setBounds (area.removeFromTop (nameHeight));
+        if (! nameHidden)
+            nameLabel.setBounds (area.removeFromTop (nameHeight));
         knob.setTextBoxStyle (juce::Slider::TextBoxBelow, false, juce::jmin (80, getWidth()), valueBoxHeight);
         knob.setBounds (area);
         placeRings();

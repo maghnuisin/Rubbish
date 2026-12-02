@@ -7,7 +7,8 @@
 
 namespace rubbish
 {
-    /** The Bells table: three rows (one per bell, in its colour) of Freq, Gain and Q. */
+    /** The Bells table: three rows (one per bell, in its colour) of Freq, Gain and Q,
+        with the column names shown once above the rows. */
     class BellsPanel final : public juce::Component
     {
     public:
@@ -20,6 +21,11 @@ namespace rubbish
 
     private:
         static constexpr int numBells = 3;
+        static constexpr int headerHeight = 18;
+
+        void createColumnNames();
+
+        juce::OwnedArray<juce::Label> columnNames;
 
         std::array<std::unique_ptr<TwistBellControls>, numBells> bellRows;
     };

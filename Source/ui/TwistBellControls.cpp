@@ -15,7 +15,16 @@ namespace rubbish
         addAndMakeVisible (nameLabel);
 
         for (auto* knob : { &freqKnob, &gainKnob, &qKnob })
+        {
+            knob->hideName(); // the Bells table shows the column names once, above the rows
             addAndMakeVisible (knob);
+        }
+    }
+
+    const juce::StringArray& TwistBellControls::getColumnNames()
+    {
+        static const juce::StringArray names { "", "Freq", "Gain", "Q" };
+        return names;
     }
 
     std::array<juce::Rectangle<int>, TwistBellControls::numColumns> TwistBellControls::getColumns (juce::Rectangle<int> row)

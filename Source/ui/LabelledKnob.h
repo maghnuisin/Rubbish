@@ -29,6 +29,9 @@ namespace rubbish
             no name above, value box to the right of the knob. */
         void useRowStyle();
 
+        /** No name above the knob (for tables whose column names sit above the rows). */
+        void hideName();
+
         /** Shows LFO rings and accepts dropped LFOs, if this knob is one an LFO can move. */
         void enableLfoRings (LfoConnectionStore& connections);
 
@@ -51,6 +54,7 @@ namespace rubbish
         void placeRings();
 
         bool rowStyle = false;
+        bool nameHidden = false;
         juce::AudioProcessorValueTreeState& state;
         const juce::String parameterId;
 

@@ -17,8 +17,24 @@ Read this at the start of every session. Add an entry at the end of every sessio
   - Square shape is now allowed. Left out for now: LFOs 5–6, shape library, copying shapes between LFOs, freehand pencil drawing, redo.
 - Old projects must open sounding the same (Curve becomes bends; Random wander becomes Random mode).
 
-**Next (LFO work)**
-- Build version 3 stage 2 against the new LFO plan: engine changes first (drawn shapes, LFO 4), then the LFO panels and displays.
+**Later the same day: new LFO section built** (commits `bb83d13`, `7d2711e` and the Bells-table tidy after them)
+- **Engine:** LFOs now play a drawn shape (up to 32 points, each section bendable with a power curve, like Serum). LFO 4 added. Each LFO has Mode (Draw/Random) and Grid. Speed (Sync on) is now called Length. A changed drawing fades in over 30 ms so it never clicks.
+- **Window** (now 1320×820, scales 80–180%): Twist strip on top; Bells table (Freq/Gain/Q) on the left; four LFO panels on the right. Each panel: drag handle, Undo, drawable display (beat/bar lines, Grid lines, moving dot), Mode, Shape, Grid, Sync, Unipolar, Length/Speed, Start, Smooth, Jitter, Offset, and a "→ connected to" line.
+- **Rings:** drag an LFO's handle onto any of the 20 movable knobs; a ring in its colour shows how far it pushes the knob. Drag the ring to set the amount, right-click → Remove.
+- **Old projects:** Shape + Curve become drawings that move the same way (Smooth within 1.4%, the rest within 1%); Random wander becomes Random mode.
+- **Bug fixed on the way:** a ring at "0%" came back from the DAW as 0.0000015%, so the audio side was doing all 80 LFO-to-knob calculations all the time. Now anything under 0.05% counts as zero.
+- **Checks:** new `tools/lfo-check` (40 checks: shapes, conversion of old projects, save/reopen, drawing edits, undo, click-free changes) all pass. auval passes; pluginval strictness 10 passes on VST3 and AU. Built and installed with no warnings. README screenshot updated.
+- DSP check: processBlock and everything it calls still allocate nothing and take no locks (drawings arrive through a lock-free hand-over).
+
+**Decision needed (owner)**
+- Drawn shapes and the "which knobs is this LFO connected to" list are saved with the project but aren't DAW parameters (the plan says drawings aren't automatable). So they pass between the window and the audio outside the parameter system, the same way the Twist display's live bell positions already do. CLAUDE.md says the two sides talk only through parameters, so this needs your OK.
+
+**Open questions**
+- Adding LFOs 5 and 6 later: the panels share the row equally, so the window will need to get wider (no redesign).
+- Not yet tried in Logic by ear or by hand: drawing with the mouse, dragging handles onto knobs, ring dragging.
+
+**Next**
+- Owner: quit and reopen Logic. Try drawing on an LFO, loading shapes, Grid, Undo, dragging LFO 4 onto Drive and setting the ring.
 
 **What changed**
 - Owner chose to drop the Decapitator-modelled Characters (Heavy, Edge, Grit) and go back to the original Tape, Console and Tube, plus the Sine Shaper and Diode from the test bench, all brought up to industry standard with "analog memory".
