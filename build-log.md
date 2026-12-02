@@ -38,12 +38,14 @@ Read this at the start of every session. Add an entry at the end of every sessio
   - Checks: mod-check shows a bypassed LFO on Drive sounds identical to no LFO, and switching bypass on mid-sweep adds no click. auval passes; pluginval strictness 10 passes (VST3 with window tests, VST3 and AU without). DSP check: processBlock only reads one more lock-free value per ring; no allocation or locks.
 
 - **Knob dot is now the LFO handle** (owner, testing note 8): with one LFO on a knob, pull the knob's own dot up/down to set the amount; everywhere else on the knob (rings included) turns the knob. With two or more LFOs, grab each ring (owner's choice). auval and pluginval (strictness 10) pass.
+- **Notch rows: Move and Rate added** (owner chose the "hybrid", testing note 9). Move is the LFO n → Bell n Freq ring amount; Rate is LFO n's Length (Sync on) or Speed (Sync off). They're the same parameters, so no new IDs and old projects are unaffected. Bells table widened to 420 px; the LFO panels are a bit narrower (the Mode menu now reads "Dr…"; the new look will fix it). Mock-up updated too. auval and pluginval (strictness 10) pass.
 - **Owner asked for a full custom look.** This changes prd.md (custom artwork / branded look was Out of Scope); planning it with the owner before any code. Owner chose: grimy / trashy feel, I propose the branding, mock-up first. First mock-up (private): https://claude.ai/artifact/H1kfAsKsshyCEX1AaeBoCV (whole window + parts board). Proposed: dirty charcoal metal panels with screws, masking-tape panel names, hazard-yellow accents and stripe, black rubber knobs with chalk pointers, CRT-style displays; fonts Rubik Dirt (logo), Permanent Marker (tape labels), Space Mono (values). Fonts are free (SIL Open Font License) but would be bundled in the plugin, so that needs the owner's OK. prd.md not changed until the look is agreed.
 
 **Decision (owner, 2026-12-02)**
 - Bypass is per ring (one LFO on one knob), keeps its amount and shows grey. Remove and Bypass live in a right-click menu on the whole knob.
 - One LFO on a knob: its handle is the knob's dot. Two or more: grab the rings.
 - UI: go for a full custom Idiot Audio look (to be planned).
+- Notches keep LFOs 1–3 built in (hybrid): each notch row gets Move and Rate shortcuts for its own LFO.
 - Rename "bells" to "notches" (Notch 1–3, NOTCHES panel). Done in the mock-up; the plugin's visible names change when the new look is built. Hidden parameter IDs stay the same so saved projects still open.
 - Approved: drawn shapes and the LFO connection list are saved with the project but aren't DAW parameters, so they pass between the window and the audio outside the parameter system (like the Twist display's live bell positions). Noted in CLAUDE.md.
 

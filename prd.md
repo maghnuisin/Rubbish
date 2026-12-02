@@ -56,7 +56,14 @@ Per bell (3 bells, each with its own colour; defaults listed as Bell 1 / Bell 2 
 | Gain | −24 to +24 dB | 0 / 0 / 0 dB | Boost or cut |
 | Q | 0–100% | 37.5% / 37.5% / 37.5% | Bell width, shown as a percentage: 0% = Q 0.20 (widest), 100% = Q 1.00 (narrowest) |
 
-Each bell's Freq comes with its matching LFO already connected (LFO 1 → Bell 1 Freq, LFO 2 → Bell 2 Freq, LFO 3 → Bell 3 Freq) at 0%, so nothing moves until the ring is dragged. Version 2's per-bell Move, Shape, Speed, Start and shared Sync are replaced by the LFO section.
+Each bell's Freq comes with its matching LFO already connected (LFO 1 → Bell 1 Freq, LFO 2 → Bell 2 Freq, LFO 3 → Bell 3 Freq) at 0%, so nothing moves until the ring is dragged. Version 2's per-bell Shape, Start and shared Sync are replaced by the LFO section.
+
+Hybrid (owner, 2026-12-02): because LFOs 1–3 are part of the bells, each bell's row also has two shortcut knobs for its own LFO. They are not new settings; they are the same settings as elsewhere, so turning either copy moves the other:
+| Shortcut | Is the same setting as | Notes |
+|---|---|---|
+| Move | The LFO n → Bell n Freq ring amount (−100% to +100%) | How far the bell sweeps. Same as dragging that ring |
+| Rate | LFO n's Length (Sync on) or Speed (Sync off) | Shows whichever applies, labelled Length or Speed like the LFO panel |
+LFOs 1–3 can still be dragged onto other knobs, and their rings can still be removed or bypassed.
 
 ### LFO section (new in version 3)
 Four LFOs. LFOs 1–3 are coloured to match Bells 1, 2 and 3; LFO 4 is white and starts connected to nothing. Defaults listed as LFO 1 / LFO 2 / LFO 3 / LFO 4:
@@ -151,7 +158,7 @@ Connections (the coloured rings):
   - Each bell has a coloured dot: drag left/right = Freq, drag up/down = Gain, scroll wheel = Q. Dots and knobs always stay in sync.
   - Twist toggle at the top of the strip.
 - **Middle row, below the Twist strip:**
-  - Left: Bells table, three rows (one per bell, coloured name) with Freq, Gain and Q knobs. Column names appear once, above the rows.
+  - Left: Bells table, three rows (one per bell, coloured name) with Freq, Gain, Q, Move and Rate knobs. Column names appear once, above the rows.
   - Right: LFO section, four LFO panels side by side, all visible at once (no tabs). The layout leaves room for LFOs 5 and 6 to be added later without a redesign.
   - Each LFO panel: coloured drag handle with its name, its drawable LFO display with an Undo button, Mode switch, Starting shape dropdown, Grid dropdown, Sync toggle, Length/Speed and Start knobs, Smooth, Jitter and Offset knobs, Unipolar toggle, and a label listing what it is connected to.
 - **Assigning LFOs (simplified Serum):**

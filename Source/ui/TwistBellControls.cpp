@@ -7,23 +7,35 @@ namespace rubbish
     TwistBellControls::TwistBellControls (juce::AudioProcessorValueTreeState& state, int bellIndex)
         : freqKnob (state, getTwistBellIDs (bellIndex).freq, "Freq"),
           gainKnob (state, getTwistBellIDs (bellIndex).gain, "Gain"),
-          qKnob (state, getTwistBellIDs (bellIndex).q, "Q")
+          qKnob (state, getTwistBellIDs (bellIndex).q, "Q"),
+          moveKnob (state, getModAmountID (bellIndex, bellFreqTarget (bellIndex)), "Move"),
+          lengthKnob (state, getLfoIDs (bellIndex).speedSync, "Length"),
+          speedKnob (state, getLfoIDs (bellIndex).speedFree, "Speed"),
+          syncWatcher (*state.getParameter (getLfoIDs (bellIndex).sync), [this] (float value) { showSyncedRate (value >= 0.5f); })
     {
         nameLabel.setText ("Bell " + juce::String (bellIndex + 1), juce::dontSendNotification);
         nameLabel.setColour (juce::Label::textColourId, getTwistBellColour (bellIndex));
         nameLabel.setFont (juce::FontOptions (15.0f, juce::Font::bold));
         addAndMakeVisible (nameLabel);
 
-        for (auto* knob : { &freqKnob, &gainKnob, &qKnob })
+        for (auto* knob : { &freqKnob, &gainKnob, &qKnob, &moveKnob, &lengthKnob, &speedKnob })
         {
             knob->hideName(); // the Bells table shows the column names once, above the rows
             addAndMakeVisible (knob);
         }
+
+        syncWatcher.sendInitialUpdate();
+    }
+
+    void TwistBellControls::showSyncedRate (bool synced)
+    {
+        lengthKnob.setVisible (synced);
+        speedKnob.setVisible (! synced);
     }
 
     const juce::StringArray& TwistBellControls::getColumnNames()
     {
-        static const juce::StringArray names { "", "Freq", "Gain", "Q" };
+        static const juce::StringArray names { "", "Freq", "Gain", "Q", "Move", "Rate" };
         return names;
     }
 
@@ -44,8 +56,10 @@ namespace rubbish
         const auto columns = getColumns (getLocalBounds());
         nameLabel.setBounds (columns[0]);
 
-        LabelledKnob* knobs[] { &freqKnob, &gainKnob, &qKnob };
+        LabelledKnob* knobs[] { &freqKnob, &gainKnob, &qKnob, &moveKnob, &lengthKnob };
         for (size_t i = 0; i < std::size (knobs); ++i)
             knobs[i]->setBounds (columns[i + 1].reduced (2, 0));
+
+        speedKnob.setBounds (lengthKnob.getBounds());
     }
 }
