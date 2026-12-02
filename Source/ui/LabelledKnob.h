@@ -17,7 +17,8 @@ namespace rubbish
         Drag up/down to change it; hold Shift, Cmd or Ctrl for fine adjustment;
         double-click to reset; scroll to nudge; click the value to type one.
 
-        Knobs an LFO can move also take LFOs dragged onto them and show their rings. */
+        Knobs an LFO can move also take LFOs dragged onto them and show their rings;
+        right-clicking anywhere on them opens the LFO menu (Bypass / Remove). */
     class LabelledKnob final : public juce::Component,
                                public juce::DragAndDropTarget
     {
@@ -37,6 +38,7 @@ namespace rubbish
         void enableLfoRings (LfoConnectionStore& connections);
 
         void resized() override;
+        void mouseDown (const juce::MouseEvent& event) override;
 
         bool isInterestedInDragSource (const SourceDetails& details) override;
         void itemDragEnter (const SourceDetails& details) override;

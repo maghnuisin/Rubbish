@@ -23,7 +23,16 @@ namespace
 
     struct Result { double minDb = 1e9, maxDb = -1e9, biggestJump = 0.0; };
 
-    Result run (const juce::String& ringId, float amount, const juce::String& otherId = {}, float otherValue = 0.0f)
+    enum class Bypass { never, fromStart, halfWay };
+
+    void setBypass (juce::AudioProcessor& p, bool bypassed)
+    {
+        // LFO 4 (index 3) on Drive (target 9)
+        dynamic_cast<RubbishAudioProcessor&> (p).getLfoConnections().setBypassed (3, 9, bypassed);
+    }
+
+    Result run (const juce::String& ringId, float amount, const juce::String& otherId = {}, float otherValue = 0.0f,
+                Bypass bypass = Bypass::never)
     {
         std::unique_ptr<juce::AudioProcessor> p (createPluginFilter());
         p->setPlayConfigDetails (2, 2, sampleRate, blockSize);
@@ -33,6 +42,7 @@ namespace
         set (*p, "lfo4SpeedFree", 1.0f); // one sweep per second
         if (ringId.isNotEmpty()) set (*p, ringId, amount);
         if (otherId.isNotEmpty()) set (*p, otherId, otherValue);
+        if (bypass == Bypass::fromStart) setBypass (*p, true);
         p->prepareToPlay (sampleRate, blockSize);
 
         juce::AudioBuffer<float> buffer (2, blockSize);
@@ -45,6 +55,9 @@ namespace
 
         for (int done = 0; done < total; done += blockSize)
         {
+            if (bypass == Bypass::halfWay && done == (total / 2 / blockSize) * blockSize)
+                setBypass (*p, true);
+
             for (int i = 0; i < blockSize; ++i, phase += 110.0 / sampleRate)
                 buffer.setSample (0, i, 0.25f * static_cast<float> (std::sin (juce::MathConstants<double>::twoPi * phase))),
                 buffer.setSample (1, i, buffer.getSample (0, i));
@@ -86,6 +99,8 @@ int main()
     report ("Drive held at 36 dB (reference)", run ({}, 0.0f, "drive", 36.0f));
     report ("LFO 4 -> Drive 100%", run ("lfo4ToDrive", 100.0f));
     report ("LFO 4 -> Drive 30%", run ("lfo4ToDrive", 30.0f));
+    report ("LFO 4 -> Drive 100%, bypassed", run ("lfo4ToDrive", 100.0f, {}, 0.0f, Bypass::fromStart));
+    report ("LFO 4 -> Drive 100%, bypass at 2 s", run ("lfo4ToDrive", 100.0f, {}, 0.0f, Bypass::halfWay));
     report ("LFO 4 -> Output 50%", run ("lfo4ToOutput", 50.0f));
     report ("LFO 4 -> High Cut -60% (8 kHz)", run ("lfo4ToHighCut", -60.0f, "highCut", 8000.0f));
     report ("LFO 4 -> Mix 100% (Mix 50%)", run ("lfo4ToMix", 100.0f, "mix", 50.0f));

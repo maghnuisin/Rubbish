@@ -130,7 +130,7 @@ namespace rubbish
             const auto moving = amount != nullptr && ! isRingAmountZero (amount->load());
 
             if (moving || connections.isConnected (lfoIndex, target))
-                names.add (getTargetName (target));
+                names.add (getTargetName (target) + (connections.isBypassed (lfoIndex, target) ? " (bypassed)" : ""));
         }
 
         const auto text = names.isEmpty() ? juce::String ("Not connected: drag the handle onto a knob")

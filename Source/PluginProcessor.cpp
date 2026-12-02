@@ -166,7 +166,9 @@ void RubbishAudioProcessor::updateLfoSettings() noexcept
         lfos.setDrawing (lfo, lfoShapes.readForAudio (lfo));
 
         for (int target = 0; target < rubbish::ModulationMatrix::numTargets; ++target)
-            modulation.setAmount (lfo, target, lfoParams.readAmount (lfo, target));
+            modulation.setAmount (lfo, target, lfoConnections.isBypassedForAudio (lfo, target)
+                                                   ? 0.0f // the matrix glides there, so bypassing never clicks
+                                                   : lfoParams.readAmount (lfo, target));
     }
 }
 

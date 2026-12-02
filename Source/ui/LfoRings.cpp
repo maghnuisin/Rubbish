@@ -51,7 +51,8 @@ namespace rubbish
         for (int lfo = 0; lfo < numLfos; ++lfo)
         {
             hash = hash * 1000003u + static_cast<juce::uint64> (juce::roundToInt (getAmount (lfo) * 1000.0f) + 2000);
-            hash = hash * 31u + (isVisible (lfo) ? 1u : 0u) + (readValue (*rings[static_cast<size_t> (lfo)].unipolar) >= 0.5f ? 2u : 0u);
+            hash = hash * 31u + (isVisible (lfo) ? 1u : 0u) + (readValue (*rings[static_cast<size_t> (lfo)].unipolar) >= 0.5f ? 2u : 0u)
+                   + (connections.isBypassed (lfo, targetIndex) ? 4u : 0u);
         }
 
         return hash;
@@ -113,25 +114,10 @@ namespace rubbish
                + (params.endAngleRadians - params.startAngleRadians) * juce::jlimit (0.0f, 1.0f, proportion);
     }
 
-    // Where around the knob the mouse is, as a proportion of the knob's travel (0..1).
-    // In the gap at the bottom, it picks whichever end is nearer.
-    float LfoRings::proportionAt (juce::Point<float> position) const
+    // Bypassed rings keep their amount but turn grey.
+    juce::Colour LfoRings::getRingColour (int lfoIndex) const
     {
-        const auto params = knob.getRotaryParameters();
-        const auto centre = getKnobCircle().getCentre();
-        auto angle = std::atan2 (position.x - centre.x, centre.y - position.y); // clockwise from 12 o'clock
-
-        while (angle < params.startAngleRadians)
-            angle += juce::MathConstants<float>::twoPi;
-
-        const auto range = params.endAngleRadians - params.startAngleRadians;
-
-        if (angle <= params.endAngleRadians)
-            return (angle - params.startAngleRadians) / range;
-
-        const auto pastEnd = angle - params.endAngleRadians;
-        const auto beforeStart = params.startAngleRadians + juce::MathConstants<float>::twoPi - angle;
-        return pastEnd < beforeStart ? 1.0f : 0.0f;
+        return connections.isBypassed (lfoIndex, targetIndex) ? juce::Colours::grey : getLfoColour (lfoIndex);
     }
 
     void LfoRings::paintRing (juce::Graphics& g, int lfoIndex, int ringNumber) const
@@ -141,7 +127,7 @@ namespace rubbish
         const auto unipolar = readValue (*rings[static_cast<size_t> (lfoIndex)].unipolar) >= 0.5f;
         const auto centre = getKnobCircle().getCentre();
         const auto radius = getRingRadius (ringNumber);
-        const auto colour = getLfoColour (lfoIndex);
+        const auto colour = getRingColour (lfoIndex);
 
         auto arc = [&] (float from, float to, float alpha)
         {
@@ -183,7 +169,7 @@ namespace rubbish
 
     void LfoRings::paintDragReadout (juce::Graphics& g) const
     {
-        g.setColour (getLfoColour (draggedLfo));
+        g.setColour (getRingColour (draggedLfo));
         g.setFont (juce::FontOptions (12.0f, juce::Font::bold));
         g.drawText (describe (draggedLfo), getLocalBounds().removeFromTop (14), juce::Justification::centred);
     }
@@ -191,7 +177,8 @@ namespace rubbish
     juce::String LfoRings::describe (int lfoIndex) const
     {
         const auto percent = juce::roundToInt (getAmount (lfoIndex) * 100.0f);
-        return "LFO " + juce::String (lfoIndex + 1) + ": " + (percent > 0 ? "+" : "") + juce::String (percent) + "%";
+        return "LFO " + juce::String (lfoIndex + 1) + ": " + (percent > 0 ? "+" : "") + juce::String (percent) + "%"
+               + (connections.isBypassed (lfoIndex, targetIndex) ? " (bypassed)" : "");
     }
 
     int LfoRings::findRingAt (juce::Point<float> position) const
@@ -221,7 +208,7 @@ namespace rubbish
     void LfoRings::mouseMove (const juce::MouseEvent& event)
     {
         const auto lfo = findRingAt (event.position);
-        setTooltip (lfo >= 0 ? describe (lfo) + "  (drag around the knob to set where it reaches, right-click to remove)"
+        setTooltip (lfo >= 0 ? describe (lfo) + "  (drag up or down to set, right-click for Bypass / Remove)"
                              : juce::String());
         setMouseCursor (lfo >= 0 ? juce::MouseCursor::PointingHandCursor : juce::MouseCursor::NormalCursor);
     }
@@ -240,11 +227,13 @@ namespace rubbish
 
         if (event.mods.isPopupMenu())
         {
-            showRemoveMenu (lfo);
+            showLfoMenu();
             return;
         }
 
         draggedLfo = lfo;
+        dragAmount = getAmount (lfo);
+        lastDragY = event.position.y;
         rings[static_cast<size_t> (lfo)].amount->beginChangeGesture();
         repaint(); // shows the amount while dragging
     }
@@ -254,10 +243,15 @@ namespace rubbish
         if (draggedLfo < 0)
             return;
 
-        // The solid end dot follows the mouse around the knob.
-        const auto newAmount = juce::jlimit (-1.0f, 1.0f, proportionAt (event.position) - getKnobPosition());
+        // Up is more, down is less; carrying on down past 0% goes negative, so one
+        // straight motion sweeps the whole -100%..+100%. Measured step by step, so
+        // pressing Shift mid-drag never makes the amount jump.
+        const auto scale = event.mods.isShiftDown() ? fineDragScale : 1.0f;
+        dragAmount = juce::jlimit (-1.0f, 1.0f, dragAmount + (lastDragY - event.position.y) * scale / pixelsForFullAmount);
+        lastDragY = event.position.y;
+
         auto& amount = *rings[static_cast<size_t> (draggedLfo)].amount;
-        amount.setValueNotifyingHost (amount.convertTo0to1 (newAmount * 100.0f));
+        amount.setValueNotifyingHost (amount.convertTo0to1 (dragAmount * 100.0f));
         repaint();
     }
 
@@ -270,11 +264,39 @@ namespace rubbish
         repaint();
     }
 
-    void LfoRings::showRemoveMenu (int lfoIndex)
+    void LfoRings::showLfoMenu()
     {
         juce::PopupMenu menu;
-        menu.addItem ("Remove LFO " + juce::String (lfoIndex + 1), [this, lfoIndex] { disconnect (lfoIndex); });
+
+        for (int lfo = 0; lfo < numLfos; ++lfo)
+            if (isVisible (lfo))
+                addLfoToMenu (menu, lfo);
+
+        if (menu.getNumItems() == 0)
+            menu.addItem ("No LFOs on this knob: drag an LFO's handle onto it", false, false, [] {});
+
         menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this));
+    }
+
+    void LfoRings::addLfoToMenu (juce::PopupMenu& menu, int lfoIndex)
+    {
+        menu.addSectionHeader (describe (lfoIndex));
+
+        juce::PopupMenu::Item bypass ("Bypass LFO " + juce::String (lfoIndex + 1));
+        bypass.setTicked (connections.isBypassed (lfoIndex, targetIndex))
+              .setAction ([this, lfoIndex] { toggleBypass (lfoIndex); });
+        menu.addItem (bypass);
+
+        menu.addItem ("Remove LFO " + juce::String (lfoIndex + 1), [this, lfoIndex] { disconnect (lfoIndex); });
+    }
+
+    void LfoRings::toggleBypass (int lfoIndex)
+    {
+        // A ring that only shows because automation set its amount isn't stored as
+        // connected; connect it so the grey ring stays put.
+        connections.connect (lfoIndex, targetIndex);
+        connections.setBypassed (lfoIndex, targetIndex, ! connections.isBypassed (lfoIndex, targetIndex));
+        repaint();
     }
 
     void LfoRings::connect (int lfoIndex)

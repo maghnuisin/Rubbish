@@ -14,9 +14,11 @@ namespace rubbish
         with a dot at each end: a solid dot at the end you drag, and a hollow dot at
         the other end (the knob's own position when the LFO is Unipolar).
 
-        Grab a ring and drag around the knob: the solid end follows the mouse.
-        Hover to see the amount; right-click to remove. Only the rings themselves
-        catch the mouse, so the knob in the middle still works normally. */
+        Grab a ring and drag up or down to set the amount: dragging down shrinks it
+        to 0% and then grows it the opposite way, in one motion (Shift for fine).
+        Hover to see the amount. A bypassed ring is grey and moves nothing.
+        Only the rings themselves catch the mouse, so the knob in the middle still
+        works normally; right-clicking anywhere on the knob opens showLfoMenu(). */
     class LfoRings final : public juce::Component,
                            public juce::SettableTooltipClient,
                            private juce::Timer
@@ -27,6 +29,9 @@ namespace rubbish
 
         /** Connects an LFO dropped on the knob. */
         void connect (int lfoIndex);
+
+        /** For each LFO on this knob: Bypass (ticked when bypassed) and Remove. */
+        void showLfoMenu();
 
         /** Highlights the knob while an LFO is dragged over it. */
         void setDropHighlight (bool shouldHighlight);
@@ -57,10 +62,11 @@ namespace rubbish
         void paintEndDot (juce::Graphics& g, juce::Point<float> centre, float radius, float proportion,
                           juce::Colour colour, bool solid) const;
         float angleForProportion (float proportion) const;
-        float proportionAt (juce::Point<float> position) const;
         float getKnobPosition() const;
+        juce::Colour getRingColour (int lfoIndex) const;
         void paintDragReadout (juce::Graphics& g) const;
-        void showRemoveMenu (int lfoIndex);
+        void addLfoToMenu (juce::PopupMenu& menu, int lfoIndex);
+        void toggleBypass (int lfoIndex);
         void disconnect (int lfoIndex);
         juce::String describe (int lfoIndex) const;
         juce::uint64 fingerprint() const;
@@ -70,6 +76,8 @@ namespace rubbish
         static constexpr float ringGap = 0.75f;
         static constexpr float firstRingGap = 1.0f;
         static constexpr float endDotRadius = 3.5f;
+        static constexpr float pixelsForFullAmount = 150.0f; // dragging this far up goes from 0% to +100%
+        static constexpr float fineDragScale = 0.1f;
 
         LfoConnectionStore& connections;
         juce::Slider& knob;
@@ -77,6 +85,8 @@ namespace rubbish
         std::array<RingParameters, numLfos> rings;
 
         int draggedLfo = -1;
+        float dragAmount = 0.0f; // kept unrounded, so slow drags still add up
+        float lastDragY = 0.0f;
         bool dropHighlight = false;
         juce::uint64 lastFingerprint = 0;
     };

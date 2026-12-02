@@ -156,9 +156,11 @@ Connections (the coloured rings):
   - Each LFO panel: coloured drag handle with its name, its drawable LFO display with an Undo button, Mode switch, Starting shape dropdown, Grid dropdown, Sync toggle, Length/Speed and Start knobs, Smooth, Jitter and Offset knobs, Unipolar toggle, and a label listing what it is connected to.
 - **Assigning LFOs (simplified Serum):**
   - Drag an LFO's handle onto a knob to connect it; a ring in that LFO's colour appears around the knob.
-  - Drag the ring to set the amount (either direction from the knob's position). Hovering or dragging a ring shows its amount.
+  - Drag a ring up or down to set its amount: up for positive, down for negative, in one continuous motion (the ring shrinks to nothing at 0% and then grows around the knob the opposite way). Hovering or dragging a ring shows its amount.
   - A knob with several LFOs shows one ring per LFO.
-  - Right-click a ring → Remove to disconnect.
+  - Right-click anywhere on a knob (the knob, its name, its value or its rings) to get a menu with, for each LFO on that knob, **Bypass** and **Remove**.
+  - Bypass switches one ring off without losing its amount: the ring turns grey and the knob stops moving; un-bypassing brings it back exactly as it was. Bypass is saved with the project but is not a DAW parameter. Switching it on or off never clicks.
+  - Remove disconnects the LFO from that knob (its amount goes to 0%).
 - Below the middle row, three compact panels, left to right, following signal flow: **Drive | Filters | Output**, each with its knobs in a single row where possible.
 - Drive panel: Drive knob (biggest knob in the lower panels), Character dropdown, Push toggle, Clean Low small knob.
 - Filters panel: Low Cut knob with its Peak knob beside it; High Cut knob with its Peak knob beside it; Filter Follow knob.

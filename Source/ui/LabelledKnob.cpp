@@ -61,6 +61,10 @@ namespace rubbish
         knob.setLookAndFeel (&ringedLook);
         rings = std::make_unique<LfoRings> (state, connections, knob, target);
         addAndMakeVisible (*rings);
+
+        // Right-clicking the knob, its value, its name or the space around it all open the LFO menu.
+        knob.onRightClick = [this] { rings->showLfoMenu(); };
+        nameLabel.setInterceptsMouseClicks (false, false);
         resized();
     }
 
@@ -92,6 +96,12 @@ namespace rubbish
     {
         rings->setDropHighlight (false);
         rings->connect (readDraggedLfo (details));
+    }
+
+    void LabelledKnob::mouseDown (const juce::MouseEvent& event)
+    {
+        if (rings != nullptr && event.mods.isPopupMenu())
+            rings->showLfoMenu();
     }
 
     void LabelledKnob::resized()

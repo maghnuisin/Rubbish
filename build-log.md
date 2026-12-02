@@ -31,9 +31,14 @@ Read this at the start of every session. Add an entry at the end of every sessio
 - **Bug fixed: LFOs did nothing to Drive (owner: "I don't hear any changes when I drag the LFO around the Drive knob").** Only the three bells' knobs had ever been wired to the LFOs (left unfinished from the earlier version 3 work); the other 11 knobs showed rings but the audio ignored them. Now Drive, Clean Low, Low Cut, Low Peak, High Cut, High Peak, Filter Follow, Dynamics Restore, Spread, Mix and Output all move. How: a new `KnobModulator` glides each knob (50 ms) and adds the LFO; the audio is processed in 32-sample pieces so the moved values update often; each block's own glide is now 2 ms so fast LFOs aren't blurred. New `tools/mod-check` plays a note through the whole plugin: LFO on Drive swings the level 13 dB, Output 21 dB, Mix 9 dB, with no clicks (largest sample step identical to Drive held at full). lfo-check, auval and pluginval (strictness 10, VST3 and AU) pass. DSP check: still no allocation or locks in processBlock.
   - Note for listening: with Auto Gain on (the default), Rubbish evens out the volume, so an LFO on Drive is heard mostly as the sound getting dirtier and cleaner, not louder and quieter.
 
-- **Owner's to-do for next session** (testing notes 5–7, no code yet): make removing an LFO from a knob obvious; add a way to bypass LFOs (needs agreeing and adding to prd.md first); change ring dragging back to up/down, one smooth motion from + through zero to −.
+- **Owner's three ring to-dos built** (testing notes 5–7):
+  - **Right-click anywhere on a knob** (the knob, its name, its value or its rings) opens a menu with, for each LFO on it, **Bypass** and **Remove**. A real right-click is needed, because Ctrl-drag still means fine adjustment.
+  - **Bypass** keeps the ring's amount, turns the ring grey and stops that LFO moving that knob; the LFO panel's connections line says "(bypassed)". Saved with the project, not a DAW parameter (stored with the connection list the owner already approved). Fades over 50 ms, so it never clicks. Added to prd.md.
+  - **Ring dragging is up/down again**: one motion from +100% through 0% to −100% (about 150 px per 100%, Shift for fine).
+  - Checks: mod-check shows a bypassed LFO on Drive sounds identical to no LFO, and switching bypass on mid-sweep adds no click. auval passes; pluginval strictness 10 passes (VST3 with window tests, VST3 and AU without). DSP check: processBlock only reads one more lock-free value per ring; no allocation or locks.
 
 **Decision (owner, 2026-12-02)**
+- Bypass is per ring (one LFO on one knob), keeps its amount and shows grey. Remove and Bypass live in a right-click menu on the whole knob.
 - Approved: drawn shapes and the LFO connection list are saved with the project but aren't DAW parameters, so they pass between the window and the audio outside the parameter system (like the Twist display's live bell positions). Noted in CLAUDE.md.
 
 **Open questions**
