@@ -10,29 +10,14 @@ namespace rubbish
         {
             return value - std::floor (value);
         }
-
-        // Curve moves the peak: positive makes the rise shorter than the fall.
-        // At 0 the peak sits half way, which gives exactly version 2's waves.
-        double riseFraction (float curve) noexcept
-        {
-            return 0.5 - 0.45 * static_cast<double> (juce::jlimit (-1.0f, 1.0f, curve));
-        }
-
-        // Maps time since the lowest point to 0..0.5 while rising and 0.5..1 while falling.
-        double warpFromTrough (double sinceTrough, double rise) noexcept
-        {
-            if (sinceTrough < rise)
-                return 0.5 * sinceTrough / rise;
-
-            return 0.5 + 0.5 * (sinceTrough - rise) / (1.0 - rise);
-        }
     }
 
     void Lfo::prepare (double newSampleRate)
     {
         jassert (newSampleRate > 0.0);
         sampleRate = newSampleRate;
-        setShape (settings, 1.0);
+        crossfadeStep = static_cast<float> (1.0 / (drawingCrossfadeSeconds * sampleRate));
+        setModifiers (modifiers, 1.0);
         reset();
     }
 
@@ -40,20 +25,33 @@ namespace rubbish
     {
         hasStarted = false;
         smoothedValue = 0.0f;
+        crossfade = 1.0f;
     }
 
-    void Lfo::setShape (const LfoShapeSettings& newSettings, double cycleSeconds) noexcept
+    void Lfo::setModifiers (const LfoModifiers& newModifiers, double cycleSeconds) noexcept
     {
-        settings = newSettings;
+        modifiers = newModifiers;
         const auto smoothingSeconds = minimumSmoothingSeconds
-                                      + static_cast<double> (juce::jlimit (0.0f, 1.0f, settings.smooth))
+                                      + static_cast<double> (juce::jlimit (0.0f, 1.0f, modifiers.smooth))
                                           * maximumSmoothingCycles * juce::jmax (0.0, cycleSeconds);
         smoothingCoefficient = static_cast<float> (std::exp (-1.0 / (smoothingSeconds * sampleRate)));
     }
 
+    void Lfo::setDrawing (const LfoShape& newDrawing) noexcept
+    {
+        if (hasDrawing && newDrawing.getRevision() == drawing.getRevision())
+            return;
+
+        // The first drawing (and any while silent) takes over at once; later ones crossfade.
+        previousDrawing = hasDrawing ? drawing : newDrawing;
+        drawing = newDrawing;
+        crossfade = hasDrawing && hasStarted ? 0.0f : 1.0f;
+        hasDrawing = true;
+    }
+
     float Lfo::next (double cyclePosition) noexcept
     {
-        const auto target = applyOffsetAndPolarity (shapeAt (cyclePosition) + settings.jitter * jitterAt (cyclePosition));
+        const auto target = applyOffsetAndPolarity (shapeAt (cyclePosition) + modifiers.jitter * jitterAt (cyclePosition));
 
         if (! hasStarted)
         {
@@ -67,34 +65,30 @@ namespace rubbish
 
     float Lfo::applyOffsetAndPolarity (float value) const noexcept
     {
-        const auto bipolar = juce::jlimit (-1.0f, 1.0f, value + settings.offset);
-        return settings.unipolar ? 0.5f * (bipolar + 1.0f) : bipolar;
+        const auto bipolar = juce::jlimit (-1.0f, 1.0f, value + modifiers.offset);
+        return modifiers.unipolar ? 0.5f * (bipolar + 1.0f) : bipolar;
     }
 
-    float Lfo::shapeAt (double cyclePosition) const noexcept
+    float Lfo::shapeAt (double cyclePosition) noexcept
     {
-        if (settings.shape == TwistShape::randomWander)
-            return randomWanderAt (cyclePosition); // Curve doesn't apply to a random drift
+        if (modifiers.mode == LfoMode::random)
+            return randomWanderAt (cyclePosition);
 
-        return curvedWaveAt (fractionalPart (cyclePosition));
+        return drawingAt (cyclePosition);
     }
 
-    float Lfo::curvedWaveAt (double phase) const noexcept
+    float Lfo::drawingAt (double cyclePosition) noexcept
     {
-        if (settings.shape == TwistShape::ramp)
-        {
-            // Positive Curve bends the ramp so it climbs quickly then eases in; negative the reverse.
-            const auto bend = std::exp2 (-2.0 * static_cast<double> (settings.curve));
-            return static_cast<float> (2.0 * std::pow (phase, bend) - 1.0);
-        }
+        const auto phase = fractionalPart (cyclePosition);
+        const auto current = drawing.valueAt (phase);
 
-        // Smooth and Triangle start at the middle going up; their lowest point is three quarters in.
-        const auto warped = warpFromTrough (fractionalPart (phase + 0.25), riseFraction (settings.curve));
+        if (crossfade >= 1.0f)
+            return current;
 
-        if (settings.shape == TwistShape::triangle)
-            return static_cast<float> (1.0 - 4.0 * std::abs (warped - 0.5));
-
-        return static_cast<float> (-std::cos (juce::MathConstants<double>::twoPi * warped));
+        const auto previous = previousDrawing.valueAt (phase);
+        const auto blended = previous + (current - previous) * crossfade;
+        crossfade = juce::jmin (1.0f, crossfade + crossfadeStep);
+        return blended;
     }
 
     // Glides smoothly from one random point to the next, one point per cycle.

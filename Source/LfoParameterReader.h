@@ -24,8 +24,7 @@ namespace rubbish
     private:
         struct LfoParameters
         {
-            std::atomic<float>* shape;
-            std::atomic<float>* curve;
+            std::atomic<float>* mode;
             std::atomic<float>* sync;
             std::atomic<float>* speedSync;
             std::atomic<float>* speedFree;

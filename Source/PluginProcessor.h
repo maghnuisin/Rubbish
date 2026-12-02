@@ -8,6 +8,7 @@
 #include "dsp/FilterSection.h"
 #include "dsp/LevelMeterSource.h"
 #include "dsp/LfoBank.h"
+#include "dsp/LfoDisplaySource.h"
 #include "dsp/ModulationMatrix.h"
 #include "dsp/LoudnessTracker.h"
 #include "dsp/OutputSection.h"
@@ -15,6 +16,7 @@
 #include "dsp/TwistStage.h"
 #include "TwistParameterReader.h"
 #include "LfoParameterReader.h"
+#include "LfoShapeStore.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
@@ -57,6 +59,10 @@ public:
     /** Read-only live bell positions for the Twist display. */
     rubbish::TwistDisplaySource& getTwistDisplaySource() noexcept { return twistDisplay; }
 
+    /** The drawn LFO shapes (edited by the window) and where each LFO is now. */
+    rubbish::LfoShapeStore& getLfoShapes() noexcept { return lfoShapes; }
+    rubbish::LfoDisplaySource& getLfoDisplaySource() noexcept { return lfoDisplay; }
+
 private:
     void updateDistortionSettings() noexcept;
     void updateFilterSettings() noexcept;
@@ -67,6 +73,7 @@ private:
     void updateLfoSettings() noexcept;
     rubbish::TwistStage::Movement getTwistMovement() const noexcept;
     void publishTwistPositions() noexcept;
+    void publishLfoPhases() noexcept;
     void updateAllSettings() noexcept;
     void processChunk (juce::dsp::AudioBlock<float>& block) noexcept;
     rubbish::FilterOrder getRequestedFilterOrder() const noexcept;
@@ -108,6 +115,8 @@ private:
     rubbish::LevelMeterSource inputLevel;
     rubbish::LevelMeterSource outputLevel;
     rubbish::TwistDisplaySource twistDisplay;
+    rubbish::LfoShapeStore lfoShapes;
+    rubbish::LfoDisplaySource lfoDisplay;
 
     size_t maxChunkSize = 0;
 

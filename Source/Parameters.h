@@ -30,7 +30,7 @@ namespace rubbish
 
     inline constexpr int numTwistBells = 3;
 
-    inline constexpr int numLfos = 3;
+    inline constexpr int numLfos = 4;
 
     /** IDs for one Twist bell's parameters, e.g. "bell1Freq". bellIndex is 0-based. */
     struct TwistBellIDs
@@ -40,10 +40,11 @@ namespace rubbish
 
     TwistBellIDs getTwistBellIDs (int bellIndex);
 
-    /** IDs for one LFO's own settings, e.g. "lfo1Curve". lfoIndex is 0-based. */
+    /** IDs for one LFO's own settings, e.g. "lfo1Smooth". lfoIndex is 0-based.
+        The drawn shape itself is not a parameter (see LfoShapeStore). */
     struct LfoIDs
     {
-        juce::String shape, curve, sync, speedSync, speedFree, start, smooth, jitter, offset, unipolar;
+        juce::String mode, grid, sync, speedSync, speedFree, start, smooth, jitter, offset, unipolar;
     };
 
     LfoIDs getLfoIDs (int lfoIndex);
@@ -76,13 +77,17 @@ namespace rubbish
     inline constexpr int parameterVersion = 1;
     inline constexpr int twistParameterVersion = 2; // parameters added in version 2
     inline constexpr int lfoParameterVersion = 3;   // parameters added in version 3
+    inline constexpr int drawnLfoParameterVersion = 4; // Mode, Grid and LFO 4 (drawn LFO shapes)
 
-    /** Speed (Sync on) choices, shortest to longest. T = triplet, D = dotted.
+    /** Length (Sync on) choices, shortest to longest. T = triplet, D = dotted.
         Must match the order of TwistClock's cycle lengths. */
     inline const juce::StringArray twistSyncSpeedNames { "1/16T", "1/16", "1/16D", "1/8T", "1/8", "1/8D",
                                                          "1/4T", "1/4", "1/4D", "1/2T", "1/2", "1/2D",
                                                          "1 bar", "2 bars", "4 bars", "8 bars" };
-    inline const juce::StringArray twistShapeNames { "Smooth", "Triangle", "Ramp", "Random wander" };
+    inline const juce::StringArray lfoModeNames { "Draw", "Random" };
+    inline const juce::StringArray lfoGridNames { "Off", "4", "8", "16", "32" };
+    inline constexpr int lfoGridDivisions[] { 0, 4, 8, 16, 32 };
+    inline const juce::StringArray lfoStartingShapeNames { "Smooth", "Triangle", "Ramp up", "Ramp down", "Square" };
     inline constexpr float pushBoostDb = 20.0f;
 
     /** Every plugin parameter, with ranges and defaults taken from prd.md. */

@@ -10,7 +10,7 @@ namespace rubbish
         // ComboBox item IDs must not be zero, so they start at 1.
         juce::ComboBox& withShapeItems (juce::ComboBox& menu)
         {
-            menu.addItemList (twistShapeNames, 1);
+            menu.addItemList (lfoModeNames, 1);
             return menu;
         }
     }
@@ -23,7 +23,7 @@ namespace rubbish
           freeSpeedKnob (state, getLfoIDs (bellIndex).speedFree),
           moveKnob (state, getModAmountID (bellIndex, bellFreqTarget (bellIndex))),
           startKnob (state, getLfoIDs (bellIndex).start),
-          shapeAttachment (state, getLfoIDs (bellIndex).shape, withShapeItems (shapeMenu)),
+          shapeAttachment (state, getLfoIDs (bellIndex).mode, withShapeItems (shapeMenu)),
           syncAttachment (state, getLfoIDs (bellIndex).sync, syncButton),
           syncWatcher (*state.getParameter (getLfoIDs (bellIndex).sync), [this] (float value) { showSyncedSpeed (value >= 0.5f); })
     {
@@ -46,7 +46,7 @@ namespace rubbish
 
     const juce::StringArray& TwistBellControls::getColumnNames()
     {
-        static const juce::StringArray names { "", "Freq", "Gain", "Q", "Speed", "Move", "Start", "Shape", "" };
+        static const juce::StringArray names { "", "Freq", "Gain", "Q", "Speed", "Move", "Start", "Mode", "" };
         return names;
     }
 

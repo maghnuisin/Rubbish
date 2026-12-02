@@ -10,14 +10,14 @@ namespace rubbish
     class LfoBank;
 
     /** The rings: how much each LFO moves each knob. For every knob it adds up
-        (ring amount x LFO value) from all three LFOs, sample by sample.
+        (ring amount x LFO value) from all four LFOs, sample by sample.
 
         The result is in "knob travels" (-1..+1 or beyond, before clamping): 1 means
         one whole knob range (or, for a bell's Freq, the full ±3-octave sweep). */
     class ModulationMatrix
     {
     public:
-        static constexpr int numLfos = 3;
+        static constexpr int numLfos = 4;
         static constexpr int numTargets = 20;
 
         void prepare (double sampleRate, int maximumBlockSize);

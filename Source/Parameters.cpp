@@ -210,28 +210,36 @@ namespace rubbish
             float freeSpeedHz, startDegrees;
         };
 
-        // LFO 1 / 2 / 3 defaults from prd.md (the speeds and starts the bells had in version 2).
+        // LFO 1 / 2 / 3 / 4 defaults from prd.md (1-3: the speeds and starts the bells had in version 2).
         constexpr LfoDefaults lfoDefaults[numLfos] {
             { 12, 0.5f,   0.0f }, // 1 bar
             { 13, 0.3f, 120.0f }, // 2 bars
-            { 10, 0.8f, 240.0f }  // 1/2
+            { 10, 0.8f, 240.0f }, // 1/2
+            {  7, 1.0f,   0.0f }  // 1/4
         };
+
+        // LFOs 1-3 date from version 3; LFO 4 (and every LFO's Mode and Grid) from the drawn-shape update.
+        int lfoVersionHint (int lfoIndex) noexcept
+        {
+            return lfoIndex < 3 ? lfoParameterVersion : drawnLfoParameterVersion;
+        }
 
         std::unique_ptr<juce::AudioProcessorParameterGroup> makeLfoGroup (int lfoIndex)
         {
             const auto ids = getLfoIDs (lfoIndex);
             const auto& d = lfoDefaults[lfoIndex];
             const auto prefix = "LFO " + juce::String (lfoIndex + 1) + " ";
-            constexpr auto v = lfoParameterVersion;
+            const auto v = lfoVersionHint (lfoIndex);
+            constexpr auto newV = drawnLfoParameterVersion;
 
             return std::make_unique<juce::AudioProcessorParameterGroup> (
                 "lfo" + juce::String (lfoIndex + 1), prefix.trim(), "|",
-                std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { ids.shape, v }, prefix + "Shape", twistShapeNames, 0),
-                makeFloat (ids.curve, v, prefix + "Curve", { -100.0f, 100.0f, 0.1f }, 0.0f, "%", formatSignedPercent),
+                std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { ids.mode, newV }, prefix + "Mode", lfoModeNames, 0),
+                std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { ids.grid, newV }, prefix + "Grid", lfoGridNames, 0),
                 std::make_unique<juce::AudioParameterBool> (juce::ParameterID { ids.sync, v }, prefix + "Sync", true),
-                std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { ids.speedSync, v }, prefix + "Speed (Sync)",
+                std::make_unique<juce::AudioParameterChoice> (juce::ParameterID { ids.speedSync, v }, prefix + "Length",
                                                               twistSyncSpeedNames, d.syncSpeedIndex),
-                makeFloat (ids.speedFree, v, prefix + "Speed (Free)", makeLogRange (0.01f, 10.0f, 0.001f),
+                makeFloat (ids.speedFree, v, prefix + "Speed", makeLogRange (0.01f, 10.0f, 0.001f),
                            d.freeSpeedHz, "Hz", formatHertz),
                 makeFloat (ids.start, v, prefix + "Start", { 0.0f, 360.0f, 1.0f }, d.startDegrees, "deg", formatDegrees),
                 makeFloat (ids.smooth, v, prefix + "Smooth", { 0.0f, 100.0f, 0.1f }, 0.0f, "%", formatPercent),
@@ -257,7 +265,7 @@ namespace rubbish
                 "lfo" + juce::String (lfoIndex + 1) + "Amounts", "LFO " + juce::String (lfoIndex + 1) + " Amounts", "|");
 
             for (int target = 0; target < numModTargets; ++target)
-                group->addChild (makeFloat (getModAmountID (lfoIndex, target), lfoParameterVersion,
+                group->addChild (makeFloat (getModAmountID (lfoIndex, target), lfoVersionHint (lfoIndex),
                                             "LFO " + juce::String (lfoIndex + 1) + " to " + getModTargetNames()[target],
                                             { -100.0f, 100.0f, 0.1f }, 0.0f, "%", formatSignedPercent));
 
@@ -285,7 +293,7 @@ namespace rubbish
     {
         jassert (lfoIndex >= 0 && lfoIndex < numLfos);
         const auto prefix = "lfo" + juce::String (lfoIndex + 1);
-        return { prefix + "Shape", prefix + "Curve", prefix + "Sync", prefix + "SpeedSync", prefix + "SpeedFree",
+        return { prefix + "Mode", prefix + "Grid", prefix + "Sync", prefix + "SpeedSync", prefix + "SpeedFree",
                  prefix + "Start", prefix + "Smooth", prefix + "Jitter", prefix + "Offset", prefix + "Unipolar" };
     }
 

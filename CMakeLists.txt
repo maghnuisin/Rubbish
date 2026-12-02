@@ -42,6 +42,9 @@ target_sources(Rubbish PRIVATE
     Source/TwistParameterReader.cpp
     Source/LfoParameterReader.cpp
     Source/StateMigration.cpp
+    Source/LegacyLfoWaves.cpp
+    Source/LfoShapeStore.cpp
+    Source/LfoShapeSerialiser.cpp
     Source/dsp/TapeModel.cpp
     Source/dsp/ConsoleModel.cpp
     Source/dsp/TubeModel.cpp
@@ -62,6 +65,8 @@ target_sources(Rubbish PRIVATE
     Source/dsp/SafetyLimiter.cpp
     Source/dsp/OutputSection.cpp
     Source/dsp/Lfo.cpp
+    Source/dsp/LfoShape.cpp
+    Source/dsp/LfoStartingShapes.cpp
     Source/dsp/LfoBank.cpp
     Source/dsp/ModulationMatrix.cpp
     Source/dsp/TwistClock.cpp
@@ -98,3 +103,26 @@ target_link_libraries(Rubbish
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags
 )
+
+# Offline checks for the drawn LFO shapes (tools/lfo-check). Off by default; turn on with
+# -DRUBBISH_BUILD_CHECKS=ON, then build the RubbishLfoCheck target.
+option(RUBBISH_BUILD_CHECKS "Build Rubbish's offline checks" OFF)
+
+if(RUBBISH_BUILD_CHECKS)
+    juce_add_console_app(RubbishLfoCheck PRODUCT_NAME "RubbishLfoCheck")
+    target_sources(RubbishLfoCheck PRIVATE
+        tools/lfo-check/check.cpp
+        Source/Parameters.cpp
+        Source/StateMigration.cpp
+        Source/LegacyLfoWaves.cpp
+        Source/LfoShapeStore.cpp
+        Source/LfoShapeSerialiser.cpp
+        Source/dsp/Lfo.cpp
+        Source/dsp/LfoShape.cpp
+        Source/dsp/LfoStartingShapes.cpp
+        Source/dsp/TwistClock.cpp)
+    target_include_directories(RubbishLfoCheck PRIVATE Source)
+    target_compile_definitions(RubbishLfoCheck PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+    target_link_libraries(RubbishLfoCheck PRIVATE juce::juce_audio_processors
+                          PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+endif()

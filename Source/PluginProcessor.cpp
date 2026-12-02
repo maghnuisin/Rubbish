@@ -2,6 +2,7 @@
 #include "PluginEditor.h"
 #include "Parameters.h"
 #include "StateMigration.h"
+#include "LfoShapeSerialiser.h"
 
 namespace
 {
@@ -141,9 +142,12 @@ void RubbishAudioProcessor::updateTwistSettings() noexcept
 
 void RubbishAudioProcessor::updateLfoSettings() noexcept
 {
+    static_assert (rubbish::LfoBank::numLfos == rubbish::LfoDisplaySource::numLfos);
+
     for (int lfo = 0; lfo < rubbish::LfoBank::numLfos; ++lfo)
     {
         lfos.setLfo (lfo, lfoParams.readLfo (lfo));
+        lfos.setDrawing (lfo, lfoShapes.readForAudio (lfo));
 
         for (int target = 0; target < rubbish::ModulationMatrix::numTargets; ++target)
             modulation.setAmount (lfo, target, lfoParams.readAmount (lfo, target));
@@ -166,6 +170,12 @@ void RubbishAudioProcessor::publishTwistPositions() noexcept
 {
     for (int bell = 0; bell < rubbish::TwistStage::numBells; ++bell)
         twistDisplay.publishFrequency (bell, twist.getCurrentFrequencyHz (bell));
+}
+
+void RubbishAudioProcessor::publishLfoPhases() noexcept
+{
+    for (int lfo = 0; lfo < rubbish::LfoBank::numLfos; ++lfo)
+        lfoDisplay.publishPhase (lfo, lfos.getLastPhase (lfo));
 }
 
 // The LFOs' Sync follows the DAW's tempo and song position.
@@ -278,6 +288,7 @@ void RubbishAudioProcessor::processChunk (juce::dsp::AudioBlock<float>& block) n
     processDistortionAndFilters (block, highCutMultipliers);
     twist.process (block, getTwistMovement());
     publishTwistPositions();
+    publishLfoPhases();
     cleanLow.recombine (block);
 
     dynamicsRestore.process (block, inputLoudness.getEnvelope());
@@ -292,7 +303,10 @@ juce::AudioProcessorEditor* RubbishAudioProcessor::createEditor()
 
 void RubbishAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
-    if (auto xml = parameters.copyState().createXml())
+    auto state = parameters.copyState();
+    rubbish::lfoShapeSerialiser::writeInto (state, lfoShapes.getAll());
+
+    if (auto xml = state.createXml())
         copyXmlToBinary (*xml, destData);
 }
 
@@ -306,7 +320,14 @@ void RubbishAudioProcessor::setStateInformation (const void* data, int sizeInByt
     auto state = juce::ValueTree::fromXml (*xml);
     rubbish::upgradeVersion2State (state);
     rubbish::upgradeCharacterChoices (state);
+
+    auto drawings = rubbish::lfoShapeSerialiser::takeFrom (state);
+
+    if (! drawings.has_value())
+        drawings = rubbish::upgradeLegacyLfoShapes (state);
+
     parameters.replaceState (state);
+    lfoShapes.restoreAll (drawings.value_or (rubbish::makeDefaultLfoDrawings()));
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

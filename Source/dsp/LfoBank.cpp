@@ -1,5 +1,7 @@
 #include "LfoBank.h"
 
+#include <cmath>
+
 namespace rubbish
 {
     void LfoBank::prepare (double newSampleRate, int maximumBlockSize)
@@ -31,7 +33,13 @@ namespace rubbish
         auto& voice = voices[static_cast<size_t> (juce::jlimit (0, numLfos - 1, lfoIndex))];
         voice.settings = settings;
         voice.settings.freeSpeedHz = juce::jmax (0.0f, settings.freeSpeedHz);
-        voice.lfo.setShape (settings.shape, cycleSeconds (voice.settings));
+        voice.lfo.setModifiers (settings.modifiers, cycleSeconds (voice.settings));
+    }
+
+    void LfoBank::setDrawing (int lfoIndex, const LfoShape& drawing) noexcept
+    {
+        jassert (lfoIndex >= 0 && lfoIndex < numLfos);
+        voices[static_cast<size_t> (juce::jlimit (0, numLfos - 1, lfoIndex))].lfo.setDrawing (drawing);
     }
 
     void LfoBank::setTransport (const TwistTransport& transport) noexcept
@@ -78,7 +86,11 @@ namespace rubbish
         for (int i = 0; i < count; ++i)
         {
             for (auto& voice : voices)
-                voice.values[static_cast<size_t> (i)] = voice.lfo.next (nextCyclePosition (voice));
+            {
+                const auto position = nextCyclePosition (voice);
+                voice.values[static_cast<size_t> (i)] = voice.lfo.next (position);
+                voice.lastPhase = static_cast<float> (position - std::floor (position));
+            }
 
             clock.advance();
         }
@@ -87,5 +99,13 @@ namespace rubbish
     const float* LfoBank::getValues (int lfoIndex) const noexcept
     {
         return voices[static_cast<size_t> (juce::jlimit (0, numLfos - 1, lfoIndex))].values.data();
+    }
+}
+
+namespace rubbish
+{
+    float LfoBank::getLastPhase (int lfoIndex) const noexcept
+    {
+        return voices[static_cast<size_t> (juce::jlimit (0, numLfos - 1, lfoIndex))].lastPhase;
     }
 }
