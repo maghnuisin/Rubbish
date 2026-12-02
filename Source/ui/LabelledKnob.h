@@ -2,8 +2,11 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "FineDragSlider.h"
+#include "LfoRings.h"
 
 #include <juce_gui_basics/juce_gui_basics.h>
+
+#include <memory>
 
 namespace rubbish
 {
@@ -11,8 +14,11 @@ namespace rubbish
         attached to one parameter.
 
         Drag up/down to change it; hold Shift, Cmd or Ctrl for fine adjustment;
-        double-click to reset; scroll to nudge; click the value to type one. */
-    class LabelledKnob final : public juce::Component
+        double-click to reset; scroll to nudge; click the value to type one.
+
+        Knobs an LFO can move also take LFOs dragged onto them and show their rings. */
+    class LabelledKnob final : public juce::Component,
+                               public juce::DragAndDropTarget
     {
     public:
         /** displayName replaces the parameter's own name above the knob, if given. */
@@ -23,17 +29,34 @@ namespace rubbish
             no name above, value box to the right of the knob. */
         void useRowStyle();
 
+        /** Shows LFO rings and accepts dropped LFOs, if this knob is one an LFO can move. */
+        void enableLfoRings (LfoConnectionStore& connections);
+
         void resized() override;
+
+        bool isInterestedInDragSource (const SourceDetails& details) override;
+        void itemDragEnter (const SourceDetails& details) override;
+        void itemDragExit (const SourceDetails& details) override;
+        void itemDropped (const SourceDetails& details) override;
+
+        /** What an LFO drag handle carries: "lfo" plus its 0-based index. */
+        static juce::var describeLfoDrag (int lfoIndex);
 
     private:
         static constexpr int nameHeight = 20;
         static constexpr int valueBoxHeight = 20;
         static constexpr int rowValueBoxWidth = 62;
 
+        static int readDraggedLfo (const SourceDetails& details);
+        void placeRings();
+
         bool rowStyle = false;
+        juce::AudioProcessorValueTreeState& state;
+        const juce::String parameterId;
 
         juce::Label nameLabel;
         FineDragSlider knob;
         juce::AudioProcessorValueTreeState::SliderAttachment attachment;
+        std::unique_ptr<LfoRings> rings; // after the knob, which it draws around
     };
 }

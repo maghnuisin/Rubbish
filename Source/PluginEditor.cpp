@@ -2,16 +2,17 @@
 
 namespace
 {
-    // The window can shrink to 90% of the design size (text stays readable on a
-    // laptop) and grow to 180%.
-    constexpr double minimumScale = 0.9;
+    // The window can shrink to 80% of the design size (so it fits a laptop screen
+    // with the LFO section added; text stays readable) and grow to 180%.
+    constexpr double minimumScale = 0.8;
     constexpr double maximumScale = 1.8;
 }
 
 RubbishAudioProcessorEditor::RubbishAudioProcessorEditor (RubbishAudioProcessor& owner)
     : AudioProcessorEditor (owner),
       layout (owner.getValueTreeState(), owner.getInputLevel(), owner.getOutputLevel(),
-              owner.getTwistDisplaySource())
+              owner.getTwistDisplaySource(), owner.getLfoShapes(), owner.getLfoDisplaySource(),
+              owner.getLfoConnections())
 {
     configureColours (lookAndFeel);
     setLookAndFeel (&lookAndFeel);

@@ -45,6 +45,7 @@ target_sources(Rubbish PRIVATE
     Source/LegacyLfoWaves.cpp
     Source/LfoShapeStore.cpp
     Source/LfoShapeSerialiser.cpp
+    Source/LfoConnectionStore.cpp
     Source/dsp/TapeModel.cpp
     Source/dsp/ConsoleModel.cpp
     Source/dsp/TubeModel.cpp
@@ -84,6 +85,13 @@ target_sources(Rubbish PRIVATE
     Source/ui/TwistBellControls.cpp
     Source/ui/TwistPanel.cpp
     Source/ui/TwistDisplay.cpp
+    Source/ui/BellsPanel.cpp
+    Source/ui/LfoDisplay.cpp
+    Source/ui/LfoDragHandle.cpp
+    Source/ui/LfoPanel.cpp
+    Source/ui/LfoRings.cpp
+    Source/ui/LfoSection.cpp
+    Source/ui/LfoShapeEdits.cpp
 )
 
 target_include_directories(Rubbish PRIVATE Source)
@@ -112,6 +120,7 @@ if(RUBBISH_BUILD_CHECKS)
     juce_add_console_app(RubbishLfoCheck PRODUCT_NAME "RubbishLfoCheck")
     target_sources(RubbishLfoCheck PRIVATE
         tools/lfo-check/check.cpp
+        Source/ui/LfoShapeEdits.cpp
         Source/Parameters.cpp
         Source/StateMigration.cpp
         Source/LegacyLfoWaves.cpp

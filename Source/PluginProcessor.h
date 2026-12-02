@@ -16,6 +16,7 @@
 #include "dsp/TwistStage.h"
 #include "TwistParameterReader.h"
 #include "LfoParameterReader.h"
+#include "LfoConnectionStore.h"
 #include "LfoShapeStore.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -63,6 +64,9 @@ public:
     rubbish::LfoShapeStore& getLfoShapes() noexcept { return lfoShapes; }
     rubbish::LfoDisplaySource& getLfoDisplaySource() noexcept { return lfoDisplay; }
 
+    /** Which knobs each LFO is connected to (window-only, saved with the project). */
+    rubbish::LfoConnectionStore& getLfoConnections() noexcept { return lfoConnections; }
+
 private:
     void updateDistortionSettings() noexcept;
     void updateFilterSettings() noexcept;
@@ -73,7 +77,7 @@ private:
     void updateLfoSettings() noexcept;
     rubbish::TwistStage::Movement getTwistMovement() const noexcept;
     void publishTwistPositions() noexcept;
-    void publishLfoPhases() noexcept;
+    void publishLfoPositions() noexcept;
     void updateAllSettings() noexcept;
     void processChunk (juce::dsp::AudioBlock<float>& block) noexcept;
     rubbish::FilterOrder getRequestedFilterOrder() const noexcept;
@@ -117,6 +121,7 @@ private:
     rubbish::TwistDisplaySource twistDisplay;
     rubbish::LfoShapeStore lfoShapes;
     rubbish::LfoDisplaySource lfoDisplay;
+    rubbish::LfoConnectionStore lfoConnections;
 
     size_t maxChunkSize = 0;
 

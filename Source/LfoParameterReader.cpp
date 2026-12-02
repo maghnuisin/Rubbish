@@ -57,6 +57,7 @@ namespace rubbish
     {
         const auto lfo = static_cast<size_t> (juce::jlimit (0, LfoBank::numLfos - 1, lfoIndex));
         const auto target = static_cast<size_t> (juce::jlimit (0, ModulationMatrix::numTargets - 1, targetIndex));
-        return amounts[lfo][target]->load() * percentToFraction;
+        const auto percent = amounts[lfo][target]->load();
+        return isRingAmountZero (percent) ? 0.0f : percent * percentToFraction; // lets unused rings cost nothing
     }
 }

@@ -13,7 +13,8 @@ static void applyShowcaseSettings (juce::AudioProcessor& processor)
         { "twist", 1.0f },  { "bell1Gain", 9.0f }, { "bell2Gain", -6.0f }, { "bell3Gain", 7.0f },
         { "bell1Q", 60.0f }, { "drive", 20.0f },   { "character", 2.0f },  { "lowPeak", 35.0f },
         { "highCut", 8000.0f }, { "highPeak", 40.0f }, { "filterFollow", 30.0f },
-        { "dynamicsRestore", 30.0f }, { "spread", 25.0f }
+        { "dynamicsRestore", 30.0f }, { "spread", 25.0f },
+        { "lfo1ToBell1Freq", 40.0f }, { "lfo2ToBell2Freq", -25.0f }, { "lfo4ToDrive", 35.0f }, { "lfo4Grid", 3.0f }
     };
 
     for (auto* parameter : processor.getParameters())

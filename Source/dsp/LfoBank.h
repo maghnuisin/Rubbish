@@ -46,6 +46,9 @@ namespace rubbish
         /** Where each LFO was in its cycle (0..1) at the end of the last render(), for the display. */
         float getLastPhase (int lfoIndex) const noexcept;
 
+        /** Each LFO's output at the end of the last render(), for the display. */
+        float getLastValue (int lfoIndex) const noexcept;
+
     private:
         struct Voice
         {
@@ -55,6 +58,7 @@ namespace rubbish
             LfoSettings settings;
             double freePhase = 0.0;
             float lastPhase = 0.0f;
+            float lastValue = 0.0f;
             std::vector<float> values;
         };
 

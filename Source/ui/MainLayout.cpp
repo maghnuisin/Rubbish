@@ -7,8 +7,13 @@ namespace rubbish
     MainLayout::MainLayout (juce::AudioProcessorValueTreeState& state,
                             LevelMeterSource& inputLevel,
                             LevelMeterSource& outputLevel,
-                            TwistDisplaySource& twistPositions)
+                            TwistDisplaySource& twistPositions,
+                            LfoShapeStore& lfoShapes,
+                            LfoDisplaySource& lfoPositions,
+                            LfoConnectionStore& lfoConnections)
         : twistPanel (state, twistPositions),
+          bellsPanel (state),
+          lfoSection (state, lfoShapes, lfoPositions, lfoConnections),
           inputMeter (inputLevel, "In"),
           drivePanel (state),
           swapButton (*state.getParameter (ParamIDs::filterOrder)),
@@ -17,11 +22,24 @@ namespace rubbish
           filterOrderWatcher (*state.getParameter (ParamIDs::filterOrder),
                               [this] (float orderIndex) { showFilterOrder (orderIndex); })
     {
-        for (auto* child : std::initializer_list<juce::Component*> { &twistPanel, &inputMeter, &drivePanel, &swapButton,
+        for (auto* child : std::initializer_list<juce::Component*> { &twistPanel, &bellsPanel, &lfoSection, &inputMeter, &drivePanel, &swapButton,
                                                                      &filtersPanel, &outputPanel })
             addAndMakeVisible (child);
 
         filterOrderWatcher.sendInitialUpdate();
+        enableLfoRingsOnKnobs (*this, lfoConnections);
+    }
+
+    // Every knob an LFO can move gets its rings, wherever it sits in the window.
+    void MainLayout::enableLfoRingsOnKnobs (juce::Component& parent, LfoConnectionStore& connections)
+    {
+        for (auto* child : parent.getChildren())
+        {
+            if (auto* knob = dynamic_cast<LabelledKnob*> (child))
+                knob->enableLfoRings (connections);
+            else
+                enableLfoRingsOnKnobs (*child, connections);
+        }
     }
 
     void MainLayout::showFilterOrder (float orderIndex)
@@ -35,7 +53,16 @@ namespace rubbish
         auto area = getLocalBounds().reduced (panelGap);
         twistPanel.setBounds (area.removeFromTop (twistHeight - panelGap));
         area.removeFromTop (panelGap);
+        layOutMiddleRow (area.removeFromTop (middleHeight - panelGap));
+        area.removeFromTop (panelGap);
         layOutLowerPanels (area);
+    }
+
+    void MainLayout::layOutMiddleRow (juce::Rectangle<int> area)
+    {
+        bellsPanel.setBounds (area.removeFromLeft (BellsPanel::preferredWidth));
+        area.removeFromLeft (panelGap);
+        lfoSection.setBounds (area);
     }
 
     // In meter | first panel | swap | second panel | Output. Scream puts Filters first.

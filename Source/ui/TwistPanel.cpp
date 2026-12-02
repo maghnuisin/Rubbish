@@ -9,29 +9,9 @@ namespace rubbish
           twistAttachment (state, ParamIDs::twist, twistButton)
     {
         twistButton.setClickingTogglesState (true);
+        twistButton.setTooltip ("Switch the three moving bells on or off");
         addAndMakeVisible (display);
         addAndMakeVisible (twistButton);
-
-        createColumnNames();
-
-        for (int bell = 0; bell < numBells; ++bell)
-        {
-            bellRows[static_cast<size_t> (bell)] = std::make_unique<TwistBellControls> (state, bell);
-            addAndMakeVisible (*bellRows[static_cast<size_t> (bell)]);
-        }
-
-    }
-
-    void TwistPanel::createColumnNames()
-    {
-        for (const auto& name : TwistBellControls::getColumnNames())
-        {
-            auto* label = columnNames.add (std::make_unique<juce::Label> (juce::String(), name));
-            label->setJustificationType (juce::Justification::centred);
-            label->setFont (juce::FontOptions (13.0f));
-            label->setColour (juce::Label::textColourId, juce::Colours::white.withAlpha (0.7f));
-            addAndMakeVisible (label);
-        }
     }
 
     void TwistPanel::paint (juce::Graphics& g)
@@ -39,24 +19,12 @@ namespace rubbish
         panelStyle::drawFrame (g, getLocalBounds(), "Twist");
     }
 
+    // The toggle sits in the title row, top left.
     void TwistPanel::resized()
     {
-        auto area = panelStyle::getContentArea (getLocalBounds());
-        layOutControls (area.removeFromBottom (controlsHeight));
-        area.removeFromBottom (6);
-        display.setBounds (area);
-    }
-
-    void TwistPanel::layOutControls (juce::Rectangle<int> area)
-    {
-        twistButton.setBounds (area.removeFromLeft (toggleWidth).withSizeKeepingCentre (toggleWidth, 30));
-        area.removeFromLeft (panelStyle::padding);
-
-        const auto columns = TwistBellControls::getColumns (area.removeFromTop (headerHeight));
-        for (size_t i = 0; i < columns.size(); ++i)
-            columnNames[static_cast<int> (i)]->setBounds (columns[i]);
-
-        for (auto& row : bellRows)
-            row->setBounds (area.removeFromTop (rowHeight));
+        const auto titleRow = getLocalBounds().removeFromTop (panelStyle::titleHeight).reduced (panelStyle::padding, 0);
+        twistButton.setBounds (titleRow.withWidth (toggleWidth).withSizeKeepingCentre (toggleWidth, toggleHeight)
+                                   .withX (titleRow.getX()).withY (titleRow.getCentreY() - toggleHeight / 2 + 3));
+        display.setBounds (panelStyle::getContentArea (getLocalBounds()));
     }
 }

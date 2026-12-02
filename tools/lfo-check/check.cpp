@@ -9,6 +9,7 @@
 #include "LfoShapeSerialiser.h"
 #include "StateMigration.h"
 #include "dsp/Lfo.h"
+#include "ui/LfoShapeEdits.h"
 
 #include <cmath>
 #include <cstdio>
@@ -191,6 +192,66 @@ namespace
     }
 }
 
+namespace
+{
+    void checkDrawingEdits()
+    {
+        namespace edits = lfoShapeEdits;
+        auto shape = makeStartingShape (LfoStartingShape::triangle); // 4 points
+
+        const auto added = edits::addPoint (shape, edits::snapToGrid (0.53f, 8), 0.4f);
+        expect (added.has_value() && shape.getNumPoints() == 5, "click adds a point", shape.getNumPoints());
+        expect (added && juce::exactlyEqual (shape.getPoint (*added).x, 0.5f), "Grid 8 snaps x 0.53 to 0.5", added ? shape.getPoint (*added).x : -1.0f);
+
+        edits::movePoint (shape, *added, 0.9f, 0.2f); // its right-hand neighbour is at 0.75
+        expect (juce::exactlyEqual (shape.getPoint (*added).x, 0.75f), "a point can't be dragged past its neighbour", shape.getPoint (*added).x);
+
+        edits::movePoint (shape, shape.getNumPoints() - 1, 0.3f, -0.6f);
+        expect (juce::exactlyEqual (shape.getPoint (0).y, -0.6f) && juce::exactlyEqual (shape.getPoint (shape.getNumPoints() - 1).x, 1.0f),
+                "dragging the last point moves the first with it, x stays at 1", shape.getPoint (0).y);
+
+        edits::deletePoint (shape, 0);
+        expect (shape.getNumPoints() == 5, "the first point can't be deleted", shape.getNumPoints());
+        edits::deletePoint (shape, *added);
+        expect (shape.getNumPoints() == 4, "double-click deletes a middle point", shape.getNumPoints());
+
+        edits::setBend (shape, 1, 3.0f);
+        expect (juce::exactlyEqual (shape.getPoint (1).bend, 1.0f), "bend is limited to +/-1", shape.getPoint (1).bend);
+
+        const auto handle = edits::getBendHandlePosition (shape, 1);
+        const auto found = edits::findBendHandle (shape, handle.x, handle.y, 0.02f, 0.05f);
+        expect (found.has_value() && *found == 1, "clicking a section's middle finds its bend handle", found.value_or (-1));
+
+        auto full = shape;
+        for (int i = 0; i < 40; ++i)
+            edits::addPoint (full, 0.01f * static_cast<float> (i + 1), 0.0f);
+        expect (full.getNumPoints() == LfoShape::maxPoints, "never more than 32 points", full.getNumPoints());
+    }
+
+    void checkUndo()
+    {
+        LfoShapeStore store;
+        const auto original = store.getShape (0);
+        store.beginEdit (0);
+        store.setShape (0, makeStartingShape (LfoStartingShape::square));
+        store.loadStartingShape (0, LfoStartingShape::rampDown);
+        store.undo (0);
+        const auto afterOne = store.getShape (0).hasSamePointsAs (makeStartingShape (LfoStartingShape::square));
+        store.undo (0);
+        expect (afterOne && store.getShape (0).hasSamePointsAs (original) && ! store.canUndo (0), "Undo steps back one change at a time", 0.0);
+
+        for (int i = 0; i < 30; ++i)
+        {
+            store.beginEdit (1);
+            store.loadStartingShape (1, i % 2 == 0 ? LfoStartingShape::square : LfoStartingShape::triangle);
+        }
+
+        int steps = 0;
+        while (store.canUndo (1)) { store.undo (1); ++steps; }
+        expect (steps == LfoShapeStore::maxUndoSteps, "Undo keeps the last 20 changes", steps);
+    }
+}
+
 int main()
 {
     juce::ScopedJuceInitialiser_GUI juceInitialiser;
@@ -200,6 +261,8 @@ int main()
     checkSaveAndReopen();
     checkOldProjectUpgrade();
     checkCrossfade();
+    checkDrawingEdits();
+    checkUndo();
     std::printf ("\n%s (%d failed)\n", failures == 0 ? "ALL PASSED" : "SOME FAILED", failures);
     return failures == 0 ? 0 : 1;
 }

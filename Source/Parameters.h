@@ -2,6 +2,8 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
+#include <cmath>
+
 namespace rubbish
 {
     namespace ParamIDs
@@ -60,6 +62,10 @@ namespace rubbish
 
     /** The ring amount for one LFO on one knob, e.g. "lfo2ToDrive". */
     juce::String getModAmountID (int lfoIndex, int targetIndex);
+
+    /** Ring amounts round-trip through the host's 0..1 scale, so "0%" can come back as
+        0.0000015%. Anything this small counts as no movement at all. */
+    inline bool isRingAmountZero (float percent) noexcept { return std::abs (percent) < 0.05f; }
 
     /** A ring at 100% on a bell's Freq sweeps this far each way. (5 was tried and sounded worse.) */
     inline constexpr float maxBellSweepOctaves = 3.0f;

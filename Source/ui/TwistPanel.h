@@ -1,15 +1,11 @@
 #pragma once
 
-#include "TwistBellControls.h"
 #include "TwistDisplay.h"
-
-#include <array>
-#include <memory>
 
 namespace rubbish
 {
-    /** The Twist strip: the moving display across the top, and underneath it the
-        Twist toggle beside three rows of controls, one row per bell. */
+    /** The Twist strip across the top of the window: the moving display filling it,
+        with the Twist on/off toggle at the top. */
     class TwistPanel final : public juce::Component
     {
     public:
@@ -19,20 +15,11 @@ namespace rubbish
         void resized() override;
 
     private:
-        static constexpr int numBells = 3;
-        static constexpr int toggleWidth = 90;
-        static constexpr int headerHeight = 18;
-        static constexpr int rowHeight = 50;
-        static constexpr int controlsHeight = headerHeight + numBells * rowHeight;
-
-        void createColumnNames();
-        void layOutControls (juce::Rectangle<int> area);
+        static constexpr int toggleWidth = 80;
+        static constexpr int toggleHeight = 22;
 
         TwistDisplay display;
         juce::TextButton twistButton { "Twist" };
-        juce::OwnedArray<juce::Label> columnNames;
-        std::array<std::unique_ptr<TwistBellControls>, numBells> bellRows;
-
         juce::AudioProcessorValueTreeState::ButtonAttachment twistAttachment;
     };
 }

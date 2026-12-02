@@ -90,6 +90,7 @@ namespace rubbish
                 const auto position = nextCyclePosition (voice);
                 voice.values[static_cast<size_t> (i)] = voice.lfo.next (position);
                 voice.lastPhase = static_cast<float> (position - std::floor (position));
+                voice.lastValue = voice.values[static_cast<size_t> (i)];
             }
 
             clock.advance();
@@ -107,5 +108,10 @@ namespace rubbish
     float LfoBank::getLastPhase (int lfoIndex) const noexcept
     {
         return voices[static_cast<size_t> (juce::jlimit (0, numLfos - 1, lfoIndex))].lastPhase;
+    }
+
+    float LfoBank::getLastValue (int lfoIndex) const noexcept
+    {
+        return voices[static_cast<size_t> (juce::jlimit (0, numLfos - 1, lfoIndex))].lastValue;
     }
 }

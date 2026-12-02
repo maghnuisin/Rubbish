@@ -172,10 +172,13 @@ void RubbishAudioProcessor::publishTwistPositions() noexcept
         twistDisplay.publishFrequency (bell, twist.getCurrentFrequencyHz (bell));
 }
 
-void RubbishAudioProcessor::publishLfoPhases() noexcept
+void RubbishAudioProcessor::publishLfoPositions() noexcept
 {
     for (int lfo = 0; lfo < rubbish::LfoBank::numLfos; ++lfo)
+    {
         lfoDisplay.publishPhase (lfo, lfos.getLastPhase (lfo));
+        lfoDisplay.publishValue (lfo, lfos.getLastValue (lfo));
+    }
 }
 
 // The LFOs' Sync follows the DAW's tempo and song position.
@@ -288,7 +291,7 @@ void RubbishAudioProcessor::processChunk (juce::dsp::AudioBlock<float>& block) n
     processDistortionAndFilters (block, highCutMultipliers);
     twist.process (block, getTwistMovement());
     publishTwistPositions();
-    publishLfoPhases();
+    publishLfoPositions();
     cleanLow.recombine (block);
 
     dynamicsRestore.process (block, inputLoudness.getEnvelope());
@@ -305,6 +308,7 @@ void RubbishAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto state = parameters.copyState();
     rubbish::lfoShapeSerialiser::writeInto (state, lfoShapes.getAll());
+    rubbish::LfoConnectionStore::writeInto (state, lfoConnections.getAll());
 
     if (auto xml = state.createXml())
         copyXmlToBinary (*xml, destData);
@@ -322,12 +326,14 @@ void RubbishAudioProcessor::setStateInformation (const void* data, int sizeInByt
     rubbish::upgradeCharacterChoices (state);
 
     auto drawings = rubbish::lfoShapeSerialiser::takeFrom (state);
+    const auto connections = rubbish::LfoConnectionStore::takeFrom (state);
 
     if (! drawings.has_value())
         drawings = rubbish::upgradeLegacyLfoShapes (state);
 
     parameters.replaceState (state);
     lfoShapes.restoreAll (drawings.value_or (rubbish::makeDefaultLfoDrawings()));
+    lfoConnections.restoreAll (connections);
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
