@@ -44,6 +44,7 @@ Read this at the start of every session. Add an entry at the end of every sessio
 - Bypass is per ring (one LFO on one knob), keeps its amount and shows grey. Remove and Bypass live in a right-click menu on the whole knob.
 - One LFO on a knob: its handle is the knob's dot. Two or more: grab the rings.
 - UI: go for a full custom Idiot Audio look (to be planned).
+- Rename "bells" to "notches" (Notch 1–3, NOTCHES panel). Done in the mock-up; the plugin's visible names change when the new look is built. Hidden parameter IDs stay the same so saved projects still open.
 - Approved: drawn shapes and the LFO connection list are saved with the project but aren't DAW parameters, so they pass between the window and the audio outside the parameter system (like the Twist display's live bell positions). Noted in CLAUDE.md.
 
 **Open questions**
