@@ -2,7 +2,7 @@
 // with Drive swept 0->10 (same ramp as the Logic P recordings), 8x oversampled,
 // then matches loudness window by window to a reference recording.
 // Usage: bench <model> <input.wav> <reference.wav> <out.wav> [inputGainDb]
-// Models: sine, diode (research versions), and, when built with the plugin's code,
+// Models: sine, diode, rectifier (research versions), and, when built with the plugin's code,
 // tape / console / tube / sineshaper / diode... see build line below. PUSH=1 turns Push on.
 // Build with the plugin's Characters:
 //   clang++ -std=c++17 -O3 -DWITH_RUBBISH_MODELS -I../../Source/dsp bench.cpp ../../Source/dsp/*Model.cpp ../../Source/dsp/CharacterBank.cpp -o bench
@@ -186,6 +186,42 @@ static Model makeDiodeClipper(int oversampledRate)
     };
 }
 
+// Rectifier (octave-up fuzz): a tanh fuzz, part of which is full-wave rectified (its
+// bottom half flipped up), which doubles the pitch and adds a ringing octave above the
+// note. Drive pushes the fuzz harder and blends in more of the flipped part.
+// Antialiasing: first-order ADAA. The antiderivative of tanh is log-cosh, and of |tanh|
+// it is sign(u)*log-cosh(u), so the blend has an exact antiderivative.
+// Flipping makes DC that follows the level, so a 30 Hz high-pass removes it here.
+static double logCosh(double u) { double a = std::fabs(u); return a + std::log1p(std::exp(-2 * a)) - M_LN2; }
+
+static Model makeRectifier(int oversampledRate)
+{
+    struct State { double prevU = 0, hpIn = 0, hpOut = 0; bool first = true; };
+    auto s = std::make_shared<State>();
+    const double hpCoeff = std::exp(-2 * M_PI * 30.0 / oversampledRate);
+    return [s, hpCoeff](double x, double drive)
+    {
+        const double gain = dbToGain(6.0 + drive * 30.0);  // input peak ~0.33 -> ~0.66 at Drive 0 (mild), ~21 at 10 (square fuzz)
+        const double flipped = 0.25 + 0.6 * drive;            // how much of the fuzz is rectified
+        auto shape = [flipped](double u) { double t = std::tanh(u); return (1 - flipped) * t + flipped * std::fabs(t); };
+        auto antiderivative = [flipped](double u) { double l = logCosh(u); return (1 - flipped) * l + flipped * (u < 0 ? -l : l); };
+
+        const double u = x * gain;
+        double y;
+        if (s->first) { y = shape(u); s->first = false; }
+        else
+        {
+            const double du = u - s->prevU;
+            y = std::fabs(du) < 1e-6 ? shape(0.5 * (u + s->prevU)) : (antiderivative(u) - antiderivative(s->prevU)) / du;
+        }
+        s->prevU = u;
+
+        const double out = hpCoeff * (s->hpOut + y - s->hpIn);
+        s->hpIn = y; s->hpOut = out;
+        return out;
+    };
+}
+
 #ifdef WITH_RUBBISH_MODELS
 // The plugin's own Characters (Source/dsp), driven like DistortionStage: Drive 0..36 dB
 // (+20 dB with PUSH=1) applied as gain, settings refreshed every 16 samples.
@@ -219,6 +255,7 @@ static Model makeModel(const std::string& name)
 #endif
     if (name == "sine") return makeSineShaper();
     if (name == "diode") return makeDiodeClipper(48000 * kOs);
+    if (name == "rectifier") return makeRectifier(48000 * kOs);
     fprintf(stderr, "unknown model %s\n", name.c_str()); exit(1);
 }
 
