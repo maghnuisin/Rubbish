@@ -27,8 +27,8 @@ namespace rubbish
         const auto knobWidth = area.getWidth() / 5;
 
         for (auto* knob : { &lowCutKnob, &lowPeakKnob, &highCutKnob, &highPeakKnob })
-            knob->setBounds (area.removeFromLeft (knobWidth).reduced (3, 0));
+            knob->setBounds (area.removeFromLeft (knobWidth));
 
-        filterFollowKnob.setBounds (area.reduced (3, 0));
+        filterFollowKnob.setBounds (area);
     }
 }

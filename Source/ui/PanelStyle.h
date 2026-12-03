@@ -4,8 +4,8 @@
 
 namespace rubbish::panelStyle
 {
-    inline constexpr int titleHeight = 34;
-    inline constexpr int padding = 10;
+    inline constexpr int titleHeight = 28;
+    inline constexpr int padding = 8;
 
     /** A worn metal panel with its name on a strip of masking tape, top left. */
     void drawFrame (juce::Graphics& g, juce::Rectangle<int> bounds, const juce::String& title);

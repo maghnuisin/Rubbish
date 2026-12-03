@@ -1,5 +1,6 @@
 #pragma once
 
+#include "PanelStyle.h"
 #include "LabelledKnob.h"
 #include "LevelMeter.h"
 
@@ -15,11 +16,14 @@ namespace rubbish
         void paint (juce::Graphics& g) override;
         void resized() override;
 
-        static constexpr int preferredWidth = 380;
+        /** Width of everything but the knobs: frame padding and the meter. */
+        static constexpr int fixedWidth = 3 * panelStyle::padding + LevelMeter::preferredWidth;
 
     private:
         void layOutKnobs (juce::Rectangle<int> area);
         void layOutToggles (juce::Rectangle<int> area);
+
+        static constexpr int togglesHeight = 22;
 
         LabelledKnob dynamicsRestoreKnob;
         LabelledKnob spreadKnob;

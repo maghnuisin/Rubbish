@@ -4,8 +4,8 @@ namespace
 {
     // The window can shrink to 80% of the design size (so it fits a laptop screen
     // with the LFO section added; text stays readable) and grow to 180%.
-    constexpr double minimumScale = 0.8;
-    constexpr double maximumScale = 1.8;
+    constexpr double minimumScale = 0.9;
+    constexpr double maximumScale = 2.4;
 }
 
 RubbishAudioProcessorEditor::RubbishAudioProcessorEditor (RubbishAudioProcessor& owner)

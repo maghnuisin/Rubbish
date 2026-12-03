@@ -15,8 +15,8 @@ namespace rubbish
         void resized() override;
 
     private:
-        static constexpr int toggleWidth = 80;
-        static constexpr int toggleHeight = 22;
+        static constexpr int toggleWidth = 64;
+        static constexpr int toggleHeight = 20;
 
         TwistDisplay display;
         juce::TextButton twistButton { "On" };

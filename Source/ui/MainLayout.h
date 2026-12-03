@@ -13,9 +13,8 @@
 namespace rubbish
 {
     /** Everything in the window, laid out at one fixed design size:
-        the RUBBISH header;
-        the Twist strip across the top; then the Bells table beside the LFO section;
-        then In meter | Drive | swap | Filters | Output (with Out meter).
+        the RUBBISH header; Twist beside the tabbed LFO panel; the three notches
+        side by side; then In meter | Drive | swap | Filters | Output (with Out meter).
         It is also where LFO handles are dragged from and onto knobs.
         The editor scales this whole component up or down as the window resizes,
         so text, knobs and spacing always keep their proportions. */
@@ -34,20 +33,19 @@ namespace rubbish
         void paint (juce::Graphics& g) override;
         void resized() override;
 
-        static constexpr int designWidth = 1320;
+        static constexpr int panelGap = 8;
+        static constexpr int designWidth = 924;
         static constexpr int headerHeight = windowDressing::headerHeight + windowDressing::stripeHeight;
-        static constexpr int twistHeight = 240;
-        static constexpr int middleHeight = 330;
-        static constexpr int lowerHeight = 250;
-        static constexpr int designHeight = headerHeight + twistHeight + middleHeight + lowerHeight;
+        static constexpr int topRowHeight = 220;
+        static constexpr int notchesHeight = 140;
+        static constexpr int lowerHeight = 180;
+        static constexpr int designHeight = headerHeight + topRowHeight + notchesHeight + lowerHeight + 4 * panelGap;
 
     private:
         void showFilterOrder (float orderIndex);
-        void layOutMiddleRow (juce::Rectangle<int> area);
+        void layOutTopRow (juce::Rectangle<int> area);
         void layOutLowerPanels (juce::Rectangle<int> area);
         void enableLfoRingsOnKnobs (juce::Component& parent, LfoConnectionStore& connections);
-
-        static constexpr int panelGap = 10;
 
         TwistPanel twistPanel;
         BellsPanel bellsPanel;

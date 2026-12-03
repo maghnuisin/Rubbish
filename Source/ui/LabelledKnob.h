@@ -55,11 +55,12 @@ namespace rubbish
         static juce::var describeLfoDrag (int lfoIndex);
 
     private:
-        static constexpr int nameHeight = 20;
-        static constexpr int valueBoxHeight = 20;
+        static constexpr int nameHeight = 14;
+        static constexpr int valueBoxHeight = 16;
         static constexpr int rowValueBoxWidth = 62;
 
         static int readDraggedLfo (const SourceDetails& details);
+        juce::Rectangle<int> getCompactArea() const;
         void placeRings();
 
         bool rowStyle = false;

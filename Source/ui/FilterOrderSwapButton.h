@@ -14,8 +14,8 @@ namespace rubbish
 
         void paintButton (juce::Graphics& g, bool isHighlighted, bool isDown) override;
 
-        static constexpr int preferredWidth = 40;
-        static constexpr int preferredHeight = 130;
+        static constexpr int preferredWidth = 26;
+        static constexpr int preferredHeight = 100;
 
     private:
         void clicked() override;

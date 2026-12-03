@@ -16,7 +16,7 @@ namespace rubbish
 
         void paint (juce::Graphics& g) override;
 
-        static constexpr int preferredWidth = 56;
+        static constexpr int preferredWidth = 30;
 
     private:
         void timerCallback() override;
@@ -32,8 +32,8 @@ namespace rubbish
         static constexpr int readoutHoldRefreshes = 45;  // 1.5 seconds
         static constexpr float floorDb = -60.0f;
         static constexpr float fallDbPerRefresh = 1.5f;  // about 45 dB per second
-        static constexpr int textHeight = 18;
-        static constexpr int barWidth = 18;
+        static constexpr int textHeight = 14;
+        static constexpr int barWidth = 12;
         static constexpr float segmentPitch = 4.0f;
 
         LevelMeterSource& source;

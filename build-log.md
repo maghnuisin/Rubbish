@@ -6,6 +6,15 @@ Read this at the start of every session. Add an entry at the end of every sessio
 
 ---
 
+## 2026-12-03 — Compact window: one tabbed LFO panel, bigger knobs
+
+- **Owner asked:** one LFO display with tabs to flick between LFOs, bigger knobs, window 30% smaller. Mock-up approved ("Yes, build it").
+- **Built:** window now 924×610 (scales 90–240%). Top row: Twist | one LFO panel with four coloured tabs (click = show, drag onto a knob = connect). Middle: the three notches side by side, each knob named. Bottom: In meter | Drive (Character, Push, Clean Low beside it) | swap | Filters | Output (with meter). Smaller panel titles, header, meters.
+- **Knobs bigger:** knobs no longer keep empty space for four LFO rings; a knob shrinks a little only when rings are actually on it. Name, knob and value are kept together.
+- **Differences from the mock-up:** meters stay in the bottom row (the mock had them full height) so knobs get the width. Filters knobs are smaller than in the old big window; everything else is the same size or bigger.
+- **Checks:** lfo-check all passed, mod-check unchanged, auval passes, pluginval strictness 10 (VST3 and AU, window tests) passes. DSP check: no audio code changed. prd.md layout updated; README screenshot updated.
+- **Next:** owner tries it in Logic (testing note 12). Still open: CMake company name/code ("Rubbish"/"Rbsh") vs studio rules ("Idiot Audio"/"IdAu"), to raise with the owner.
+
 ## 2026-12-02 — Our own Characters: Tape, Console, Tube, Sine Shaper, Diode
 
 **Later the same day: LFO section redesigned (plan only, no code)**

@@ -13,8 +13,8 @@ namespace rubbish
         RubbishLookAndFeel();
 
         /** Knob geometry, shared with LfoRings so its handle sits exactly on the drawn dot.
-            LookAndFeel_V4 (and this) draws a knob 10 px inside the area it is given. */
-        static constexpr float knobAreaInset = 10.0f;
+            A knob is drawn this far inside the area it is given (kept small so knobs are big). */
+        static constexpr float knobAreaInset = 3.0f;
         static constexpr float grooveRatio = 0.86f; // the dot and groove, as a fraction of the knob's radius
         static float getDotRadius (float knobRadius) noexcept { return juce::jmax (2.5f, knobRadius * 0.12f); }
 

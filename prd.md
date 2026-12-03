@@ -152,24 +152,24 @@ Connections (the coloured rings):
 - Sound-quality acceptance: in blind, volume-matched listening tests on drums, bass, vocals and synth, each Character is judged musically usable, with no audible aliasing at any Drive setting.
 
 ## Interface Layout
-- **Twist strip across the full width of the top of the window:**
-  - Twist display fills the strip from left to right.
-  - Display shows the three bells moving live in their colours, the combined EQ curve, and a faint bar under each bell showing how far it can roam.
-  - Each bell has a coloured dot: drag left/right = Freq, drag up/down = Gain, scroll wheel = Q. Dots and knobs always stay in sync.
-  - Twist toggle at the top of the strip.
-- **Middle row, below the Twist strip:**
-  - Left: Bells table, three rows (one per bell, coloured name) with Freq, Gain, Q, Move and Rate knobs. Column names appear once, above the rows.
-  - Right: LFO section, four LFO panels side by side, all visible at once (no tabs). The layout leaves room for LFOs 5 and 6 to be added later without a redesign.
-  - Each LFO panel: coloured drag handle with its name, its drawable LFO display with an Undo button, Mode switch, Starting shape dropdown, Grid dropdown, Sync toggle, Length/Speed and Start knobs, Smooth, Jitter and Offset knobs, Unipolar toggle, and a label listing what it is connected to.
+- **Compact layout (owner, 2026-12-03):** default window about 924 × 610 (30% smaller than before), with bigger knobs. Three rows:
+- **Top row:**
+  - Left: Twist display, with the Twist toggle at the top.
+  - Display shows the three notches moving live in their colours, the combined EQ curve, and a faint bar under each notch showing how far it can roam.
+  - Each notch has a coloured dot: drag left/right = Freq, drag up/down = Gain, scroll wheel = Q. Dots and knobs always stay in sync.
+  - Right: one LFO panel with four coloured tabs (LFO 1–4). Click a tab to show that LFO in the panel; drag a tab onto a knob to connect that LFO. More tabs (LFOs 5 and 6) can be added later without a redesign.
+  - The LFO panel shows the chosen LFO's drawable display with an Undo button, one row of switches (Mode, Starting shape, Grid, Sync, Unipolar), its Length/Speed, Start, Smooth, Jitter and Offset knobs, and a label listing what it is connected to.
+- **Middle row:** the three notches side by side across the full width. Each notch has its coloured name and its own Freq, Gain, Q, Move and Rate knobs, each with its name.
 - **Assigning LFOs (simplified Serum):**
   - Drag an LFO's handle onto a knob to connect it; a ring in that LFO's colour appears around the knob.
   - Setting the amount: drag up for positive, down for negative, in one continuous motion (the ring shrinks to nothing at 0% and then grows around the knob the opposite way). With one LFO on a knob, the handle is the knob's own position dot (it gets a ring in the LFO's colour on hover) and the rest of the knob, rings included, turns the knob as normal. With two or more LFOs on a knob, each ring is grabbed directly. Hovering or dragging shows the amount.
   - A knob with several LFOs shows one ring per LFO.
+  - A knob only makes room for the rings it has: it gets slightly smaller when rings are added, so knobs without LFOs stay big.
   - Right-click anywhere on a knob (the knob, its name, its value or its rings) to get a menu with, for each LFO on that knob, **Bypass** and **Remove**.
   - Bypass switches one ring off without losing its amount: the ring turns grey and the knob stops moving; un-bypassing brings it back exactly as it was. Bypass is saved with the project but is not a DAW parameter. Switching it on or off never clicks.
   - Remove disconnects the LFO from that knob (its amount goes to 0%).
-- Below the middle row, three compact panels, left to right, following signal flow: **Drive | Filters | Output**, each with its knobs in a single row where possible.
-- Drive panel: Drive knob (biggest knob in the lower panels), Character dropdown, Push toggle, Clean Low small knob.
+- **Bottom row**, three compact panels, left to right, following signal flow: **Drive | Filters | Output**, each with its knobs in a single row where possible.
+- Drive panel: Drive knob (biggest knob in the lower panels), with the Character dropdown, Push toggle and Clean Low small knob in a column beside it.
 - Filters panel: Low Cut knob with its Peak knob beside it; High Cut knob with its Peak knob beside it; Filter Follow knob.
 - Output panel (far right): Dynamics Restore, Spread, Mix and Output knobs, Auto Gain and Delta toggles, vertical output level meter.
 - Vertical input level meter on the far left, mirroring the output meter on the right.

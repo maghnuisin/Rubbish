@@ -34,6 +34,7 @@ namespace rubbish
                                                  findParameter (state, getLfoIDs (lfo).unipolar) };
 
         setInterceptsMouseClicks (true, false);
+        publishRingCount();
         colourKnobPointer();
         startTimerHz (15);
     }
@@ -44,6 +45,7 @@ namespace rubbish
         if (const auto now = fingerprint(); now != lastFingerprint)
         {
             lastFingerprint = now;
+            publishRingCount();
             colourKnobPointer();
             repaint();
         }
@@ -57,6 +59,19 @@ namespace rubbish
 
         if (colour != knob.findColour (juce::Slider::thumbColourId))
             knob.setColour (juce::Slider::thumbColourId, colour);
+    }
+
+    // The knob shrinks to make room for exactly the rings it shows.
+    void LfoRings::publishRingCount()
+    {
+        auto& properties = knob.getProperties();
+        const auto count = countVisible();
+
+        if (static_cast<int> (properties[RingedKnobLookAndFeel::ringCountProperty]) != count)
+        {
+            properties.set (RingedKnobLookAndFeel::ringCountProperty, count);
+            knob.repaint();
+        }
     }
 
     juce::uint64 LfoRings::fingerprint() const
@@ -93,6 +108,15 @@ namespace rubbish
         return getLocalArea (&knob, area.withSizeKeepingCentre (size, size));
     }
 
+    // The furthest out a ring can reach (four rings, or Drive's inside its wedge).
+    juce::Rectangle<float> LfoRings::getRingsOuterCircle() const
+    {
+        const auto layout = knob.getLookAndFeel().getSliderLayout (knob);
+        const auto area = layout.sliderBounds.toFloat().reduced (RingedKnobLookAndFeel::getRingsOuterInset (knob));
+        const auto size = juce::jmin (area.getWidth(), area.getHeight());
+        return getLocalArea (&knob, area.withSizeKeepingCentre (size, size));
+    }
+
     float LfoRings::getRingRadius (int ringNumber) const
     {
         return getKnobCircle().getWidth() * 0.5f + firstRingGap + ringWidth * 0.5f
@@ -104,7 +128,7 @@ namespace rubbish
         if (dropHighlight)
         {
             g.setColour (juce::Colours::white.withAlpha (0.35f));
-            g.drawEllipse (getKnobCircle().expanded (firstRingGap + 4.0f * (ringWidth + ringGap)), 1.5f);
+            g.drawEllipse (getRingsOuterCircle().reduced (0.75f), 1.5f);
         }
 
         int ringNumber = 0;

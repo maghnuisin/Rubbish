@@ -58,18 +58,18 @@ namespace rubbish
     void MainLayout::resized()
     {
         auto area = getLocalBounds().withTrimmedTop (headerHeight).reduced (panelGap);
-        twistPanel.setBounds (area.removeFromTop (twistHeight - panelGap));
+        layOutTopRow (area.removeFromTop (topRowHeight));
         area.removeFromTop (panelGap);
-        layOutMiddleRow (area.removeFromTop (middleHeight - panelGap));
+        bellsPanel.setBounds (area.removeFromTop (notchesHeight));
         area.removeFromTop (panelGap);
         layOutLowerPanels (area);
     }
 
-    void MainLayout::layOutMiddleRow (juce::Rectangle<int> area)
+    void MainLayout::layOutTopRow (juce::Rectangle<int> area)
     {
-        bellsPanel.setBounds (area.removeFromLeft (BellsPanel::preferredWidth));
-        area.removeFromLeft (panelGap);
-        lfoSection.setBounds (area);
+        lfoSection.setBounds (area.removeFromRight (LfoSection::preferredWidth));
+        area.removeFromRight (panelGap);
+        twistPanel.setBounds (area);
     }
 
     // In meter | first panel | swap | second panel | Output. Scream puts Filters first.
@@ -80,12 +80,19 @@ namespace rubbish
                                   .withTrimmedBottom (panelStyle::padding));
         area.removeFromLeft (panelGap);
 
-        outputPanel.setBounds (area.removeFromRight (OutputPanel::preferredWidth));
+        // Filters (5 knobs) and Output (4 knobs and its meter) share what is left so
+        // that every knob column in both panels is the same width.
+        const auto sharedWidth = area.getWidth() - DrivePanel::preferredWidth - FilterOrderSwapButton::preferredWidth
+                                 - 3 * panelGap;
+        const auto knobColumn = (sharedWidth - 2 * panelStyle::padding - OutputPanel::fixedWidth) / 9;
+        const auto filtersWidth = 5 * knobColumn + 2 * panelStyle::padding;
+
+        outputPanel.setBounds (area.removeFromRight (sharedWidth - filtersWidth));
         area.removeFromRight (panelGap);
 
         auto& firstPanel = screamOrder ? static_cast<juce::Component&> (filtersPanel) : drivePanel;
         auto& secondPanel = screamOrder ? static_cast<juce::Component&> (drivePanel) : filtersPanel;
-        const auto firstWidth = screamOrder ? FiltersPanel::preferredWidth : DrivePanel::preferredWidth;
+        const auto firstWidth = screamOrder ? filtersWidth : DrivePanel::preferredWidth;
 
         firstPanel.setBounds (area.removeFromLeft (firstWidth));
         area.removeFromLeft (panelGap);

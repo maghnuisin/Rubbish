@@ -5,8 +5,8 @@
 /** The window's own artwork, behind and above the panels (prd.md "Look"). */
 namespace rubbish::windowDressing
 {
-    inline constexpr int headerHeight = 44;
-    inline constexpr int stripeHeight = 6;
+    inline constexpr int headerHeight = 34;
+    inline constexpr int stripeHeight = 4;
 
     /** Dirty charcoal, darker at the edges, with faint scratches and specks. */
     void drawBackground (juce::Graphics& g, juce::Rectangle<int> bounds);

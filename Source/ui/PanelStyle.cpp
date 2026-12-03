@@ -7,7 +7,7 @@ namespace rubbish::panelStyle
     namespace
     {
         constexpr float cornerRadius = 4.0f;
-        constexpr float titleFontHeight = 18.0f;
+        constexpr float titleFontHeight = 15.0f;
         constexpr float titleTilt = -1.5f;
 
         void drawBrushedLines (juce::Graphics& g, juce::Rectangle<float> area)
@@ -33,7 +33,7 @@ namespace rubbish::panelStyle
 
         void drawScrew (juce::Graphics& g, juce::Point<float> centre)
         {
-            const auto head = juce::Rectangle<float> (6.0f, 6.0f).withCentre (centre);
+            const auto head = juce::Rectangle<float> (5.0f, 5.0f).withCentre (centre);
             g.setColour (juce::Colours::black);
             g.fillEllipse (head.expanded (1.0f));
             g.setGradientFill ({ juce::Colour (0xff8a867a), head.getTopLeft(), juce::Colour (0xff3a382f), head.getBottomRight(), false });
@@ -76,8 +76,8 @@ namespace rubbish::panelStyle
 
         if (withScrews)
         {
-            drawScrew (g, area.getTopLeft().translated (8.0f, 8.0f));
-            drawScrew (g, area.getTopRight().translated (-8.0f, 8.0f));
+            drawScrew (g, area.getTopLeft().translated (7.0f, 7.0f));
+            drawScrew (g, area.getTopRight().translated (-7.0f, 7.0f));
         }
     }
 
@@ -104,8 +104,8 @@ namespace rubbish::panelStyle
     juce::Rectangle<float> getTitleTapeArea (juce::Rectangle<int> bounds, const juce::String& title)
     {
         const auto textWidth = juce::GlyphArrangement::getStringWidth (fonts::marker (titleFontHeight), title);
-        return { static_cast<float> (bounds.getX()) + 20.0f, static_cast<float> (bounds.getY()) + 6.0f,
-                 textWidth + 26.0f, static_cast<float> (titleHeight) - 10.0f };
+        return { static_cast<float> (bounds.getX()) + 16.0f, static_cast<float> (bounds.getY()) + 5.0f,
+                 textWidth + 20.0f, static_cast<float> (titleHeight) - 9.0f };
     }
 
     void drawFrame (juce::Graphics& g, juce::Rectangle<int> bounds, const juce::String& title)

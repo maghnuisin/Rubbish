@@ -33,7 +33,6 @@ namespace rubbish
           shapes (shapeStore),
           connections (connectionStore),
           lfoIndex (index),
-          handle (index),
           display (stateToUse, shapeStore, positions, index),
           lengthKnob (stateToUse, getLfoIDs (index).speedSync, "Length"),
           speedKnob (stateToUse, getLfoIDs (index).speedFree, "Speed"),
@@ -47,7 +46,7 @@ namespace rubbish
           unipolarAttachment (stateToUse, getLfoIDs (index).unipolar, unipolarButton),
           syncWatcher (*stateToUse.getParameter (getLfoIDs (index).sync), [this] (float value) { showSyncedLength (value >= 0.5f); })
     {
-        for (auto* child : std::initializer_list<juce::Component*> { &handle, &undoButton, &display, &modeMenu, &shapeButton,
+        for (auto* child : std::initializer_list<juce::Component*> { &undoButton, &display, &modeMenu, &shapeButton,
                                                                      &gridMenu, &syncButton, &unipolarButton, &lengthKnob,
                                                                      &speedKnob, &startKnob, &smoothKnob, &jitterKnob,
                                                                      &offsetKnob, &connectionsLabel })
@@ -80,10 +79,12 @@ namespace rubbish
         gridMenu.setTooltip ("Snap points to this many steps across the display (hold Shift to ignore)");
         gridMenu.setTextWhenNothingSelected ("Grid");
 
+        unipolarButton.setTooltip ("Unipolar: the LFO only moves the knob one way from where it is set");
+
         for (auto* toggle : { &syncButton, &unipolarButton })
             toggle->setClickingTogglesState (true);
 
-        connectionsLabel.setFont (fonts::mono (10.0f));
+        connectionsLabel.setFont (fonts::mono (9.0f));
         connectionsLabel.setColour (juce::Label::textColourId, palette::dim);
         connectionsLabel.setMinimumHorizontalScale (0.7f);
     }
@@ -135,7 +136,7 @@ namespace rubbish
                 names.add (getTargetName (target) + (connections.isBypassed (lfoIndex, target) ? " (bypassed)" : ""));
         }
 
-        const auto text = names.isEmpty() ? juce::String ("Not connected: drag the handle onto a knob")
+        const auto text = names.isEmpty() ? juce::String ("Not connected: drag the LFO tab onto a knob")
                                           : juce::String::fromUTF8 ("\xe2\x86\x92 ") + names.joinIntoString (", ");
 
         if (text != connectionsLabel.getText())
@@ -145,45 +146,34 @@ namespace rubbish
         }
     }
 
-    void LfoPanel::paint (juce::Graphics& g)
-    {
-        panelStyle::drawPanel (g, getLocalBounds(), false); // no screws: the drag handle sits in the corner
-    }
-
     void LfoPanel::resized()
     {
-        auto area = getLocalBounds().reduced (gap);
+        auto area = getLocalBounds();
 
-        auto header = area.removeFromTop (headerHeight);
-        undoButton.setBounds (header.removeFromRight (56));
-        header.removeFromRight (gap);
-        handle.setBounds (header);
+        undoButton.setBounds (area.removeFromTop (tabRowHeight).removeFromRight (undoWidth));
         area.removeFromTop (gap);
 
         connectionsLabel.setBounds (area.removeFromBottom (connectionsHeight));
         layOutKnobRow (area.removeFromBottom (knobRowHeight));
         area.removeFromBottom (gap);
-        layOutMenuRow (area.removeFromBottom (2 * rowHeight + 4));
+        layOutButtonRow (area.removeFromBottom (buttonRowHeight));
         area.removeFromBottom (gap);
         display.setBounds (area);
     }
 
-    // Two rows: Mode | Shape | Grid, then Sync | Unipolar.
-    void LfoPanel::layOutMenuRow (juce::Rectangle<int> area)
+    // One row: Mode | Shape | Grid | Sync | Unipolar, equal widths.
+    void LfoPanel::layOutButtonRow (juce::Rectangle<int> area)
     {
-        auto top = area.removeFromTop (rowHeight);
-        area.removeFromTop (4);
-        const auto third = (top.getWidth() - 2 * 4) / 3;
-        modeMenu.setBounds (top.removeFromLeft (third));
-        top.removeFromLeft (4);
-        shapeButton.setBounds (top.removeFromLeft (third));
-        top.removeFromLeft (4);
-        gridMenu.setBounds (top);
+        juce::Component* buttons[] { &modeMenu, &shapeButton, &gridMenu, &syncButton, &unipolarButton };
+        constexpr int buttonGap = 4;
+        const auto count = static_cast<int> (std::size (buttons));
+        const auto width = (area.getWidth() - buttonGap * (count - 1)) / count;
 
-        const auto half = (area.getWidth() - 4) / 2;
-        syncButton.setBounds (area.removeFromLeft (half));
-        area.removeFromLeft (4);
-        unipolarButton.setBounds (area);
+        for (auto* button : buttons)
+        {
+            button->setBounds (area.removeFromLeft (width));
+            area.removeFromLeft (buttonGap);
+        }
     }
 
     void LfoPanel::layOutKnobRow (juce::Rectangle<int> area)

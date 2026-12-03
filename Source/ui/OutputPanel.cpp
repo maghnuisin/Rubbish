@@ -33,8 +33,8 @@ namespace rubbish
         meter.setBounds (area.removeFromRight (LevelMeter::preferredWidth));
         area.removeFromRight (panelStyle::padding);
 
-        layOutToggles (area.removeFromBottom (30));
-        area.removeFromBottom (8);
+        layOutToggles (area.removeFromBottom (togglesHeight));
+        area.removeFromBottom (4);
         layOutKnobs (area);
     }
 
@@ -43,14 +43,16 @@ namespace rubbish
         const auto knobWidth = area.getWidth() / 4;
 
         for (auto* knob : { &dynamicsRestoreKnob, &spreadKnob, &mixKnob })
-            knob->setBounds (area.removeFromLeft (knobWidth).reduced (3, 0));
+            knob->setBounds (area.removeFromLeft (knobWidth));
 
-        outputKnob.setBounds (area.reduced (3, 0));
+        outputKnob.setBounds (area);
     }
 
     void OutputPanel::layOutToggles (juce::Rectangle<int> area)
     {
-        autoGainButton.setBounds (area.removeFromLeft (area.getWidth() / 2).reduced (4, 0));
-        deltaButton.setBounds (area.reduced (4, 0));
+        const auto buttonWidth = juce::jmin (96, area.getWidth() / 2 - 4);
+        area = area.withSizeKeepingCentre (2 * buttonWidth + 8, area.getHeight());
+        autoGainButton.setBounds (area.removeFromLeft (buttonWidth));
+        deltaButton.setBounds (area.removeFromRight (buttonWidth));
     }
 }

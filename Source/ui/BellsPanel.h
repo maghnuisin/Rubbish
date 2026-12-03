@@ -7,8 +7,8 @@
 
 namespace rubbish
 {
-    /** The Bells table: three rows (one per bell, in its colour) of Freq, Gain, Q,
-        Move and Rate, with the column names shown once above the rows. */
+    /** The Notches panel: the three notches side by side, each a block of its
+        coloured name over its Freq, Gain, Q, Move and Rate knobs. */
     class BellsPanel final : public juce::Component
     {
     public:
@@ -17,16 +17,10 @@ namespace rubbish
         void paint (juce::Graphics& g) override;
         void resized() override;
 
-        static constexpr int preferredWidth = 420;
-
     private:
         static constexpr int numBells = 3;
-        static constexpr int headerHeight = 18;
+        static constexpr int blockGap = 14;
 
-        void createColumnNames();
-
-        juce::OwnedArray<juce::Label> columnNames;
-
-        std::array<std::unique_ptr<TwistBellControls>, numBells> bellRows;
+        std::array<std::unique_ptr<TwistBellControls>, numBells> bellBlocks;
     };
 }

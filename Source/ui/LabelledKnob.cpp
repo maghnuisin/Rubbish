@@ -28,7 +28,7 @@ namespace rubbish
         const auto& parameter = getParameter (state, parameterId);
 
         nameLabel.setText ((displayName.isNotEmpty() ? displayName : parameter.getName (64)).toUpperCase(), juce::dontSendNotification);
-        nameLabel.setFont (fonts::mono (11.0f));
+        nameLabel.setFont (fonts::mono (10.0f));
         nameLabel.setJustificationType (juce::Justification::centred);
         nameLabel.setMinimumHorizontalScale (0.6f); // squeeze long names rather than cut them off
         addAndMakeVisible (nameLabel);
@@ -129,12 +129,20 @@ namespace rubbish
             return;
         }
 
-        auto area = getLocalBounds();
+        auto area = getCompactArea();
         if (! nameHidden)
             nameLabel.setBounds (area.removeFromTop (nameHeight));
         knob.setTextBoxStyle (juce::Slider::TextBoxBelow, false, juce::jmin (80, getWidth()), valueBoxHeight);
         knob.setBounds (area);
         placeRings();
+    }
+
+    // Name, knob and value kept together, centred in a space taller than the knob needs.
+    juce::Rectangle<int> LabelledKnob::getCompactArea() const
+    {
+        const auto textHeight = (nameHidden ? 0 : nameHeight) + valueBoxHeight;
+        const auto knobSize = juce::jmin (getWidth(), getHeight() - textHeight);
+        return getLocalBounds().withSizeKeepingCentre (getWidth(), juce::jmax (0, knobSize) + textHeight);
     }
 
     void LabelledKnob::placeRings()

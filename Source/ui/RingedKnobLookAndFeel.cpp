@@ -1,49 +1,56 @@
 #include "RingedKnobLookAndFeel.h"
+
+#include <cmath>
 #include "RubbishPalette.h"
 
 namespace rubbish
 {
     const juce::Identifier RingedKnobLookAndFeel::volumeWedgeProperty { "volumeWedge" };
-
-    namespace
-    {
-        // Room LfoRings uses for up to four rings outside the knob.
-        constexpr float ringsDepth = 16.0f;
-        constexpr float wedgeGap = 2.0f;
-        constexpr float wedgeThinnest = 0.8f;
-        constexpr float wedgeWidest = 10.0f;
-    }
+    const juce::Identifier RingedKnobLookAndFeel::ringCountProperty { "lfoRingCount" };
 
     bool RingedKnobLookAndFeel::hasVolumeWedge (const juce::Slider& slider)
     {
         return static_cast<bool> (slider.getProperties()[volumeWedgeProperty]);
     }
 
+    float RingedKnobLookAndFeel::getRingsDepth (int ringCount) noexcept
+    {
+        const auto count = juce::jlimit (0, maxRings, ringCount);
+        return count == 0 ? 0.0f : firstRingGap + static_cast<float> (count) * (ringWidth + ringGap);
+    }
+
+    float RingedKnobLookAndFeel::getRingsOuterInset (const juce::Slider& slider)
+    {
+        return knobAreaInset + (hasVolumeWedge (slider) ? wedgeWidest + wedgeGap : 0.0f);
+    }
+
     float RingedKnobLookAndFeel::getKnobInset (const juce::Slider& slider)
     {
-        return knobAreaInset + static_cast<float> (ringSpace + (hasVolumeWedge (slider) ? wedgeSpace : 0));
+        const auto ringCount = static_cast<int> (slider.getProperties()[ringCountProperty]);
+        // Whole pixels, so the knob drawn here and LfoRings' handle line up exactly.
+        return knobAreaInset + std::round (getRingsOuterInset (slider) - knobAreaInset + getRingsDepth (ringCount));
     }
 
     void RingedKnobLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int width, int height, float sliderPos,
                                                   float rotaryStartAngle, float rotaryEndAngle, juce::Slider& slider)
     {
-        const auto extra = static_cast<int> (getKnobInset (slider) - knobAreaInset);
-        const auto area = juce::Rectangle<int> (x, y, width, height);
+        const auto area = juce::Rectangle<int> (x, y, width, height).toFloat();
 
         if (hasVolumeWedge (slider))
-            drawVolumeWedge (g, area.toFloat().reduced (getKnobInset (slider)), rotaryStartAngle, rotaryEndAngle);
+            drawVolumeWedge (g, area.reduced (knobAreaInset), rotaryStartAngle, rotaryEndAngle);
 
-        const auto knobArea = area.reduced (extra);
-        RubbishLookAndFeel::drawRotarySlider (g, knobArea.getX(), knobArea.getY(), knobArea.getWidth(),
-                                              knobArea.getHeight(), sliderPos, rotaryStartAngle, rotaryEndAngle, slider);
+        // RubbishLookAndFeel adds its own knobAreaInset, so pass it only the extra.
+        const auto knobArea = juce::Rectangle<int> (x, y, width, height).reduced (juce::roundToInt (getKnobInset (slider) - knobAreaInset));
+        RubbishLookAndFeel::drawRotarySlider (g, knobArea.getX(), knobArea.getY(), knobArea.getWidth(), knobArea.getHeight(),
+                                              sliderPos, rotaryStartAngle, rotaryEndAngle, slider);
     }
 
-    // A filled band outside the rings whose width grows steadily round the knob's travel.
-    void RingedKnobLookAndFeel::drawVolumeWedge (juce::Graphics& g, juce::Rectangle<float> knobArea,
+    // A filled band round the outside whose width grows steadily round the knob's travel.
+    void RingedKnobLookAndFeel::drawVolumeWedge (juce::Graphics& g, juce::Rectangle<float> wedgeArea,
                                                  float rotaryStartAngle, float rotaryEndAngle)
     {
-        const auto centre = knobArea.getCentre();
-        const auto inner = juce::jmin (knobArea.getWidth(), knobArea.getHeight()) * 0.5f + ringsDepth + wedgeGap;
+        const auto centre = wedgeArea.getCentre();
+        const auto inner = juce::jmin (wedgeArea.getWidth(), wedgeArea.getHeight()) * 0.5f - wedgeWidest;
         constexpr int steps = 72;
 
         juce::Path wedge;

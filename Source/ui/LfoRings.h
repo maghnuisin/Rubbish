@@ -1,5 +1,6 @@
 #pragma once
 
+#include "RingedKnobLookAndFeel.h"
 #include "LfoConnectionStore.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -54,8 +55,10 @@ namespace rubbish
 
         void timerCallback() override;
         void colourKnobPointer();
+        void publishRingCount();
 
         juce::Rectangle<float> getKnobCircle() const;
+        juce::Rectangle<float> getRingsOuterCircle() const;
         float getRingRadius (int ringNumber) const;
         bool isVisible (int lfoIndex) const;
         float getAmount (int lfoIndex) const;
@@ -80,11 +83,10 @@ namespace rubbish
         juce::String describe (int lfoIndex) const;
         juce::uint64 fingerprint() const;
 
-        // Four rings fit in the space RingedKnobLookAndFeel leaves around a knob.
-        static constexpr float ringWidth = 3.0f;
-        static constexpr float ringGap = 0.75f;
-        static constexpr float firstRingGap = 1.0f;
-        static constexpr float endDotRadius = 3.5f;
+        static constexpr float ringWidth = RingedKnobLookAndFeel::ringWidth;
+        static constexpr float ringGap = RingedKnobLookAndFeel::ringGap;
+        static constexpr float firstRingGap = RingedKnobLookAndFeel::firstRingGap;
+        static constexpr float endDotRadius = 3.0f;
         static constexpr float pixelsForFullAmount = 150.0f; // dragging this far up goes from 0% to +100%
         static constexpr float fineDragScale = 0.1f;
         static constexpr float dotGrabMargin = 3.0f; // pixels around the knob's dot that still grab it

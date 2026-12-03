@@ -139,7 +139,7 @@ namespace rubbish
     juce::Label* RubbishLookAndFeel::createSliderTextBox (juce::Slider& slider)
     {
         auto* box = LookAndFeel_V4::createSliderTextBox (slider);
-        box->setFont (fonts::mono (12.0f));
+        box->setFont (fonts::mono (11.0f));
         return box;
     }
 

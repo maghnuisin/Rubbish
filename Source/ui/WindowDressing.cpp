@@ -7,7 +7,8 @@ namespace rubbish::windowDressing
 {
     namespace
     {
-        constexpr int speckCount = 260;
+        constexpr int speckCount = 180;
+        constexpr float logoHeight = 26.0f;
         constexpr juce::int64 speckSeed = 1977; // fixed, so the dirt never moves between repaints
 
         void drawStains (juce::Graphics& g, juce::Rectangle<float> area)
@@ -64,7 +65,7 @@ namespace rubbish::windowDressing
 
         void drawLogo (juce::Graphics& g, juce::Rectangle<float> area)
         {
-            const auto font = fonts::logo (34.0f);
+            const auto font = fonts::logo (logoHeight);
             const auto width = juce::GlyphArrangement::getStringWidth (font, "RUBBISH") + 8.0f;
             const auto logoArea = area.withWidth (width);
 
@@ -91,16 +92,16 @@ namespace rubbish::windowDressing
     {
         auto header = area.toFloat();
         drawStripe (g, header.removeFromBottom (static_cast<float> (stripeHeight)));
-        header.reduce (16.0f, 0.0f);
+        header.reduce (12.0f, 0.0f);
 
         drawLogo (g, header);
 
-        const auto logoWidth = juce::GlyphArrangement::getStringWidth (fonts::logo (34.0f), "RUBBISH") + 22.0f;
-        panelStyle::drawTape (g, { header.getX() + logoWidth, header.getCentreY() - 10.0f, 112.0f, 20.0f },
-                              "by Idiot Audio", 13.0f, 2.0f);
+        const auto logoWidth = juce::GlyphArrangement::getStringWidth (fonts::logo (logoHeight), "RUBBISH") + 16.0f;
+        panelStyle::drawTape (g, { header.getX() + logoWidth, header.getCentreY() - 8.5f, 92.0f, 17.0f },
+                              "by Idiot Audio", 11.0f, 2.0f);
 
         g.setColour (palette::dim);
-        g.setFont (fonts::mono (10.0f));
+        g.setFont (fonts::mono (9.0f));
         g.drawText ("STEREO DISTORTION", header, juce::Justification::centredRight, false);
     }
 }

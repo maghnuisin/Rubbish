@@ -74,7 +74,7 @@ namespace rubbish
     void LevelMeter::paintText (juce::Graphics& g, juce::Rectangle<int> area, const juce::String& text) const
     {
         g.setColour (palette::label);
-        g.setFont (fonts::mono (10.0f));
+        g.setFont (fonts::mono (9.0f));
         g.drawText (text, area, juce::Justification::centred, false);
     }
 

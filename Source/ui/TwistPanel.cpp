@@ -23,7 +23,7 @@ namespace rubbish
     void TwistPanel::resized()
     {
         const auto tape = panelStyle::getTitleTapeArea (getLocalBounds(), "Twist");
-        twistButton.setBounds (juce::roundToInt (tape.getRight()) + 14, juce::roundToInt (tape.getCentreY()) - toggleHeight / 2,
+        twistButton.setBounds (juce::roundToInt (tape.getRight()) + 10, juce::roundToInt (tape.getCentreY()) - toggleHeight / 2,
                                toggleWidth, toggleHeight);
         display.setBounds (panelStyle::getContentArea (getLocalBounds()));
     }

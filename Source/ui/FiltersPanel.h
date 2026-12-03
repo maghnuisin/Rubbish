@@ -14,7 +14,6 @@ namespace rubbish
         void paint (juce::Graphics& g) override;
         void resized() override;
 
-        static constexpr int preferredWidth = 380;
 
     private:
 

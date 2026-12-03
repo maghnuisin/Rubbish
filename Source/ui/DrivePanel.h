@@ -4,8 +4,8 @@
 
 namespace rubbish
 {
-    /** Drive (the biggest knob in the lower panels) with Push beneath it, and
-        beside them the Character menu and the small Clean Low knob. */
+    /** Drive (the biggest knob in the lower panels, named by the panel's title) with
+        Push beneath it, and beside them the Character menu and the small Clean Low knob. */
     class DrivePanel final : public juce::Component
     {
     public:
@@ -14,10 +14,10 @@ namespace rubbish
         void paint (juce::Graphics& g) override;
         void resized() override;
 
-        static constexpr int preferredWidth = 230;
+        static constexpr int preferredWidth = 220;
 
     private:
-        static constexpr int sideColumnWidth = 94;
+        static constexpr int sideColumnWidth = 84;
 
         void layOutSideColumn (juce::Rectangle<int> area);
 
