@@ -14,11 +14,11 @@ Version 3 moves the movement into its own **LFO section**: four LFOs, all visibl
 |---|---|---|---|
 | Drive | 0–36 dB | 6 dB | Input gain into the distortion stage. Shown as 1–10 like an old analogue knob (1 = 0 dB, 10 = 36 dB, evenly spaced; default 2.5), with a volume-style wedge wrapped around the knob (thin at 1, widening steadily to 10). Typing a number sets the dial; typing "dB" after it sets decibels |
 | Push | Off / On | Off | Makes the distortion hotter *and* harder (see Push behaviour below) |
-| Character | Tape / Console / Tube / Sine Shaper / Diode | Tape | Dropdown menu. See Characters below |
+| Character | Tape / Console / Tube / Sine Shaper / Diode / Rectifier | Tape | Dropdown menu. See Characters below |
 | Clean Low | 20–500 Hz | 20 Hz (effectively off) | Everything below this frequency bypasses the distortion and is recombined cleanly |
 
 ### Characters
-Rubbish's own designs (December 2026), replacing the Decapitator-modelled set. Tape, Console and Tube start from the original version 1 curves; Sine Shaper and Diode were chosen by ear on the offline test bench. Each adds the "memory" that makes real analog gear react to how it's played (see `.claude/skills/distortion-dsp/` for the research behind each).
+Rubbish's own designs (December 2026), replacing the Decapitator-modelled set. Tape, Console and Tube start from the original version 1 curves; Sine Shaper, Diode and Rectifier (added 2026-12-03, owner's pick of the "gnarly" options) were chosen by ear on the offline test bench. Each adds the "memory" that makes real analog gear react to how it's played (see `.claude/skills/distortion-dsp/` for the research behind each).
 
 | Character | Sound | What makes it behave like the real thing |
 |---|---|---|
@@ -27,11 +27,12 @@ Rubbish's own designs (December 2026), replacing the Decapitator-modelled set. T
 | Tube | Thick, buzzy (lopsided, even harmonics) | **Grid clamping:** loud peaks charge the coupling capacitor (about 10 ms in, 100 ms out), shifting the wave so sustained loud notes clip harder on one side than the first moment of a hit. Keeps its even-harmonic weight all the way up |
 | Sine Shaper | Massive-style wavefolder: warm at Drive 0, a first fold by mid-Drive, two folds each side at full Drive; glassy and metallic | Left and right fold separately, which makes it wide (owner's choice) |
 | Diode | Serum-style diode clipper: firm but smooth, gets thick and square rather than fizzy | Solved as the real circuit (resistor, capacitor, two silicon diodes), so it rounds its corners more the harder it's driven |
+| Rectifier | Octave-up fuzz: part of the fuzz is flipped upwards, adding a ringing octave above the note that grows with Drive (faint at 1, almost as loud as the note at 10); buzzy and gnarly | Like a real octave-fuzz pedal (full-wave rectifier); its flipping makes DC that follows the playing level, removed inside the Character so it never thumps |
 
 ### Push behaviour
 Push is not just extra gain:
-- **Hotter:** adds +20 dB extra drive (Sine Shaper: 6 dB more folding, because its full 20 dB would fold too fast to keep free of aliasing).
-- **Harder:** Tape blends in a harder knee and darkens further; Console's knee comes in sooner and its transformer works harder; Tube starts more lopsided and clamps harder; Diode's capacitor rounds less, so its corners are sharper.
+- **Hotter:** adds +20 dB extra drive (Sine Shaper: 6 dB more folding, because its full 20 dB would fold too fast to keep free of aliasing; Rectifier: 10 dB more fuzz).
+- **Harder:** Tape blends in a harder knee and darkens further; Console's knee comes in sooner and its transformer works harder; Tube starts more lopsided and clamps harder; Diode's capacitor rounds less, so its corners are sharper; Rectifier flips more of the sound, so the octave is louder.
 - With Push on, Tape, Console and Diode reach their ceiling early, so Drive changes the sound less in the upper half; Tube keeps getting thicker.
 
 ### Filters panel

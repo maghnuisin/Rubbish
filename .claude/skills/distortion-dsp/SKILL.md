@@ -51,7 +51,7 @@ Ground rules that come from the project and still apply here:
 
 ## Rubbish map (where this knowledge lands in the code, as of 2026-12-02)
 
-- Characters (Tape, Console, Tube, Sine Shaper, Diode) are one plain-C++ class each: `Source/dsp/TapeModel`, `ConsoleModel`, `TubeModel`, `SineShaperModel`, `DiodeModel`, with shared helpers (log-cosh, first-order ADAA, TPT one-pole, envelope follower) in `ModelHelpers.h`. They build without JUCE, so tools can compile them.
+- Characters (Tape, Console, Tube, Sine Shaper, Diode, Rectifier) are one plain-C++ class each: `Source/dsp/TapeModel`, `ConsoleModel`, `TubeModel`, `SineShaperModel`, `DiodeModel`, `RectifierModel` (added 2026-12-03), with shared helpers (log-cosh, first-order ADAA, TPT one-pole, envelope follower) in `ModelHelpers.h`. They build without JUCE, so tools can compile them.
 - `Source/dsp/CharacterBank.cpp` holds one of each model per channel. `CharacterShaper.cpp` glides Drive/Push (50 ms), refreshes model settings every 16 samples at the oversampled rate, crossfades Characters over 30 ms, and resets the incoming model's memory on a switch.
 - `Source/dsp/DistortionStage.cpp` applies the drive gain (50 ms ramp), then `juce::dsp::Oversampling` (3 stages = 8x, FIR equiripple, max quality, integer latency), then shaper and Spread, then downsampling and a first-order 10 Hz DC-blocking high-pass.
 - `tools/character-check/check.cpp` compiles the plugin's models and reports stability, silence, quiet-note level, THD/H2/H3 vs Drive, aliasing at 5 kHz, Tube memory and CPU. `tools/distortion-bench/` renders listening files (with `-DWITH_RUBBISH_MODELS` it uses the plugin's Characters).

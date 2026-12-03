@@ -3,7 +3,7 @@
 // stability with extreme input, silence in -> silence out, the quietest a soft note can get
 // at full Drive, distortion and 2nd/3rd harmonic vs Drive, aliasing on a high note, how the
 // Tube's bias responds to a hit, and processing cost.
-// Build (8x, as the plugin): clang++ -std=c++17 -O2 -I../../Source/dsp check.cpp ../../Source/dsp/{Tape,Console,Tube,SineShaper,Diode}Model.cpp ../../Source/dsp/CharacterBank.cpp -o check
+// Build (8x, as the plugin): clang++ -std=c++17 -O2 -I../../Source/dsp check.cpp ../../Source/dsp/{Tape,Console,Tube,SineShaper,Diode,Rectifier}Model.cpp ../../Source/dsp/CharacterBank.cpp -o check
 #include "CharacterBank.h"
 
 #include <chrono>
@@ -14,7 +14,7 @@
 
 using namespace rubbish;
 
-static const char* names[] = { "Tape", "Console", "Tube", "Sine Shaper", "Diode" };
+static const char* names[] = { "Tape", "Console", "Tube", "Sine Shaper", "Diode", "Rectifier" };
 static const double baseRate = 48000.0;
 #ifndef OVERSAMPLING
 #define OVERSAMPLING 8

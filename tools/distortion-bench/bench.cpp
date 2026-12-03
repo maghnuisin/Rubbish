@@ -249,7 +249,7 @@ static Model makeRubbishCharacter(rubbish::Character character)
 static Model makeModel(const std::string& name)
 {
 #ifdef WITH_RUBBISH_MODELS
-    const char* characters[] = { "tape", "console", "tube", "sineshaper", "diode" };
+    const char* characters[] = { "tape", "console", "tube", "sineshaper", "diode", "plugin-rectifier" };
     for (int i = 0; i < rubbish::numCharacters; ++i)
         if (name == characters[i]) return makeRubbishCharacter((rubbish::Character) i);
 #endif

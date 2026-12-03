@@ -28,6 +28,7 @@ Each Character pairs a distortion curve with the "memory" that makes real analog
 | **Tube** | Thick and buzzy, with lopsided even-harmonic weight | Grid clamping: loud peaks charge the coupling capacitor, so sustained notes clip harder on one side than the first moment of a hit |
 | **Sine Shaper** | A wavefolder: warm, then folding into glassy, metallic tones | Left and right fold independently for width |
 | **Diode** | Firm but smooth; goes thick and square rather than fizzy | The diode-clipper circuit itself (resistor, capacitor, two silicon diodes), solved sample by sample |
+| **Rectifier** | Octave-up fuzz: a ringing octave above the note that grows with Drive | Part of a tanh fuzz is full-wave rectified (like an octave-fuzz pedal), with exact antiderivative antialiasing and its level-dependent DC removed |
 
 - **Push** adds 20 dB of extra drive *and* hardens the curve.
 - **Clean Low** splits off the bass below a chosen frequency and passes it around the distortion untouched, so low end stays tight.
@@ -63,7 +64,7 @@ The parts that took the most engineering:
 - **Clean architecture.** One class per DSP block ([`Source/dsp/`](Source/dsp)); the processor only wires the blocks together, and the UI ([`Source/ui/`](Source/ui)) talks to the audio side only through parameters.
 
 ### Distortion research bench
-[`tools/distortion-bench/`](tools/distortion-bench) is a standalone C++ tool for designing new distortion models offline before they go into the plugin. It runs a recording through a candidate model with Drive swept from 0 to 10, 8x oversampled, then matches its loudness moment by moment to a reference recording for a fair comparison. The Sine Shaper and Diode Characters started here and were chosen by ear; the bench can also run the plugin's own Characters.
+[`tools/distortion-bench/`](tools/distortion-bench) is a standalone C++ tool for designing new distortion models offline before they go into the plugin. It runs a recording through a candidate model with Drive swept from 0 to 10, 8x oversampled, then matches its loudness moment by moment to a reference recording for a fair comparison. The Sine Shaper, Diode and Rectifier Characters started here and were chosen by ear; the bench can also run the plugin's own Characters.
 
 ---
 

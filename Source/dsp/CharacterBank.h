@@ -2,6 +2,7 @@
 
 #include "ConsoleModel.h"
 #include "DiodeModel.h"
+#include "RectifierModel.h"
 #include "SineShaperModel.h"
 #include "TapeModel.h"
 #include "TubeModel.h"
@@ -25,5 +26,6 @@ namespace rubbish
         TubeModel tube;
         SineShaperModel sineShaper;
         DiodeModel diode;
+        RectifierModel rectifier;
     };
 }

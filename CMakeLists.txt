@@ -52,6 +52,7 @@ target_sources(Rubbish PRIVATE
     Source/dsp/TubeModel.cpp
     Source/dsp/SineShaperModel.cpp
     Source/dsp/DiodeModel.cpp
+    Source/dsp/RectifierModel.cpp
     Source/dsp/CharacterBank.cpp
     Source/dsp/CharacterShaper.cpp
     Source/dsp/DistortionStage.cpp

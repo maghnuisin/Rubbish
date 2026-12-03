@@ -9,6 +9,7 @@ namespace rubbish
         tube.prepare (sampleRate);
         sineShaper.prepare (sampleRate);
         diode.prepare (sampleRate);
+        rectifier.prepare (sampleRate);
     }
 
     void CharacterBank::reset() noexcept
@@ -26,6 +27,7 @@ namespace rubbish
             case Character::tube:       tube.reset(); break;
             case Character::sineShaper: sineShaper.reset(); break;
             case Character::diode:      diode.reset(); break;
+            case Character::rectifier:  rectifier.reset(); break;
         }
     }
 
@@ -38,6 +40,7 @@ namespace rubbish
             case Character::tube:       tube.setDrive (drive); break;
             case Character::sineShaper: sineShaper.setDrive (drive); break;
             case Character::diode:      diode.setDrive (drive); break;
+            case Character::rectifier:  rectifier.setDrive (drive); break;
         }
     }
 
@@ -50,6 +53,7 @@ namespace rubbish
             case Character::tube:       return tube.process (x);
             case Character::sineShaper: return sineShaper.process (x);
             case Character::diode:      return diode.process (x);
+            case Character::rectifier:  return rectifier.process (x);
         }
 
         return x;

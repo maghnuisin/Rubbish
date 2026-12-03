@@ -2,17 +2,18 @@
 
 namespace rubbish
 {
-    /** The five distortion flavours. Order matches the Character parameter choices. */
+    /** The distortion flavours. Order matches the Character parameter choices. */
     enum class Character
     {
         tape = 0,
         console,
         tube,
         sineShaper,
-        diode
+        diode,
+        rectifier
     };
 
-    constexpr int numCharacters = 5;
+    constexpr int numCharacters = 6;
 
     /** Where Drive and Push currently sit. */
     struct DriveState
