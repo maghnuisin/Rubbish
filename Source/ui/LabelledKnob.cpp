@@ -1,5 +1,6 @@
 #include "LabelledKnob.h"
 #include "Parameters.h"
+#include "RubbishFonts.h"
 
 namespace rubbish
 {
@@ -26,7 +27,8 @@ namespace rubbish
     {
         const auto& parameter = getParameter (state, parameterId);
 
-        nameLabel.setText (displayName.isNotEmpty() ? displayName : parameter.getName (64), juce::dontSendNotification);
+        nameLabel.setText ((displayName.isNotEmpty() ? displayName : parameter.getName (64)).toUpperCase(), juce::dontSendNotification);
+        nameLabel.setFont (fonts::mono (11.0f));
         nameLabel.setJustificationType (juce::Justification::centred);
         nameLabel.setMinimumHorizontalScale (0.6f); // squeeze long names rather than cut them off
         addAndMakeVisible (nameLabel);
@@ -49,6 +51,18 @@ namespace rubbish
         nameHidden = true;
         nameLabel.setVisible (false);
         resized();
+    }
+
+    void LabelledKnob::showVolumeWedge()
+    {
+        knob.getProperties().set (RingedKnobLookAndFeel::volumeWedgeProperty, true);
+        resized();
+    }
+
+    void LabelledKnob::showSweepFromCentre (juce::Colour colour)
+    {
+        knob.getProperties().set (RubbishLookAndFeel::sweepColourProperty, static_cast<juce::int64> (colour.getARGB()));
+        knob.repaint();
     }
 
     void LabelledKnob::enableLfoRings (LfoConnectionStore& connections)

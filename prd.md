@@ -179,7 +179,15 @@ Connections (the coloured rings):
 - No bypass button (the DAW provides it).
 - Resizable window; all text readable on a laptop screen.
 - Plugin name everywhere (DAW plugin list, window title, code, files and bundle IDs): `Rubbish`.
-- UI scope: standard framework-style knobs and buttons in this layout. No custom artwork.
+- **Look (owner, 2026-12-02): custom "grimy / trashy" Idiot Audio look**, as agreed in the mock-up (https://claude.ai/artifact/H1kfAsKsshyCEX1AaeBoCV):
+  - Dirty charcoal background; panels like worn metal with a screw in each top corner; each panel's name on a strip of masking tape (marker-pen writing).
+  - Header across the top: "RUBBISH" logo (dirty stencil font), a "by Idiot Audio" tape sticker, and a hazard-yellow warning stripe under it.
+  - Knobs: black rubber with a dotted scale, a faint groove and a pointer line ending in a dot. No coloured value arc. The pointer and dot are chalk white, or the LFO's colour when one LFO is on the knob (grey when bypassed). Move knobs show their sweep in the notch's colour.
+  - Drive knob is the biggest, shown 1–10, with a volume-style wedge wrapped around it (thin at 1, widening to 10).
+  - Switches are small stomp buttons with a yellow LED; menus look like the same buttons with ▾.
+  - Displays (Twist and LFOs) look like old dark screens with faint scan lines; notches and LFOs keep their colours.
+  - Fonts, bundled in the plugin: Rubik Dirt (logo), Permanent Marker (tape labels, notch and LFO names), Space Mono (values and small labels). Rubik Dirt and Space Mono: SIL Open Font License; Permanent Marker: Apache 2.0. Licence files in Resources/fonts.
+- The bells are called **notches** everywhere on screen and in the DAW (Notch 1–3, NOTCHES panel); hidden parameter IDs don't change.
 
 ## Out of Scope (for now)
 - 3-band Low/Mid/High split with per-band amounts and linear-phase option *(shelved for a later version)*
@@ -199,7 +207,6 @@ Connections (the coloured rings):
 - An extra drive-and-squash stage after Twist *(owner chose more LFO options instead)*
 - Surprise me / randomise
 - Filter-curve or other visual displays, except the Twist display and the LFO displays
-- Custom artwork or branded hardware look
 - Preset browser or built-in preset library
 - Step sequencers or any automatic modulation besides Filter Follow and the four LFOs
 - Sidechain input

@@ -34,6 +34,12 @@ namespace rubbish
         /** No name above the knob (for tables whose column names sit above the rows). */
         void hideName();
 
+        /** Drive: a volume-style wedge around the knob (needs enableLfoRings' knob style). */
+        void showVolumeWedge();
+
+        /** Move: the knob's sweep from the centre, drawn in this colour. */
+        void showSweepFromCentre (juce::Colour colour);
+
         /** Shows LFO rings and accepts dropped LFOs, if this knob is one an LFO can move. */
         void enableLfoRings (LfoConnectionStore& connections);
 

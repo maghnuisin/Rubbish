@@ -1,4 +1,7 @@
 #include "TwistDisplay.h"
+#include "PanelStyle.h"
+#include "RubbishFonts.h"
+#include "RubbishPalette.h"
 #include "Parameters.h"
 #include "TwistColours.h"
 #include "TwistDisplayScale.h"
@@ -74,8 +77,7 @@ namespace rubbish
     void TwistDisplay::paint (juce::Graphics& g)
     {
         const auto bounds = getLocalBounds().toFloat();
-        g.setColour (juce::Colours::black.withAlpha (0.35f));
-        g.fillRoundedRectangle (bounds, 6.0f);
+        panelStyle::drawScreen (g, bounds);
 
         const auto area = getPlotArea();
         paintGrid (g, area);
@@ -110,7 +112,7 @@ namespace rubbish
         const std::pair<float, const char*> marks[] { { 50.0f, "50" }, { 100.0f, "100" }, { 200.0f, "200" },
                                                       { 500.0f, "500" }, { 1000.0f, "1k" }, { 2000.0f, "2k" },
                                                       { 5000.0f, "5k" }, { 10000.0f, "10k" } };
-        g.setFont (juce::FontOptions (11.0f));
+        g.setFont (fonts::mono (10.0f));
 
         for (const auto& [hz, label] : marks)
         {

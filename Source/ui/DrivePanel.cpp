@@ -1,5 +1,6 @@
 #include "DrivePanel.h"
 #include "PanelStyle.h"
+#include "RubbishFonts.h"
 #include "Parameters.h"
 
 namespace rubbish
@@ -24,8 +25,10 @@ namespace rubbish
           pushAttachment (state, ParamIDs::push, pushButton)
     {
         pushButton.setClickingTogglesState (true);
+        driveKnob.showVolumeWedge();
 
-        characterLabel.setText ("Character", juce::dontSendNotification);
+        characterLabel.setText ("CHARACTER", juce::dontSendNotification);
+        characterLabel.setFont (fonts::mono (11.0f));
         characterLabel.setJustificationType (juce::Justification::centred);
 
         for (auto* child : std::initializer_list<juce::Component*> { &driveKnob, &characterLabel, &characterMenu,

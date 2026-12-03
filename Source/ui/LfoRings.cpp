@@ -1,7 +1,10 @@
 #include "LfoRings.h"
+#include "RubbishFonts.h"
+#include "RubbishPalette.h"
 #include "LfoColours.h"
 #include "Parameters.h"
 #include "RingedKnobLookAndFeel.h"
+#include "RubbishPalette.h"
 
 #include <cmath>
 
@@ -31,6 +34,7 @@ namespace rubbish
                                                  findParameter (state, getLfoIDs (lfo).unipolar) };
 
         setInterceptsMouseClicks (true, false);
+        colourKnobPointer();
         startTimerHz (15);
     }
 
@@ -40,8 +44,19 @@ namespace rubbish
         if (const auto now = fingerprint(); now != lastFingerprint)
         {
             lastFingerprint = now;
+            colourKnobPointer();
             repaint();
         }
+    }
+
+    // The knob's pointer and dot take the colour of its one LFO (grey when bypassed),
+    // so the dot reads as that LFO's handle. With none, or several, they stay chalk white.
+    void LfoRings::colourKnobPointer()
+    {
+        const auto colour = countVisible() == 1 ? getRingColour (findOnlyVisible()) : palette::chalk;
+
+        if (colour != knob.findColour (juce::Slider::thumbColourId))
+            knob.setColour (juce::Slider::thumbColourId, colour);
     }
 
     juce::uint64 LfoRings::fingerprint() const
@@ -73,7 +88,7 @@ namespace rubbish
     juce::Rectangle<float> LfoRings::getKnobCircle() const
     {
         const auto layout = knob.getLookAndFeel().getSliderLayout (knob);
-        const auto area = layout.sliderBounds.toFloat().reduced (RingedKnobLookAndFeel::totalKnobInset);
+        const auto area = layout.sliderBounds.toFloat().reduced (RingedKnobLookAndFeel::getKnobInset (knob));
         const auto size = juce::jmin (area.getWidth(), area.getHeight());
         return getLocalArea (&knob, area.withSizeKeepingCentre (size, size));
     }
@@ -129,7 +144,7 @@ namespace rubbish
     // Bypassed rings keep their amount but turn grey.
     juce::Colour LfoRings::getRingColour (int lfoIndex) const
     {
-        return connections.isBypassed (lfoIndex, targetIndex) ? juce::Colours::grey : getLfoColour (lfoIndex);
+        return connections.isBypassed (lfoIndex, targetIndex) ? palette::bypassed : getLfoColour (lfoIndex);
     }
 
     void LfoRings::paintRing (juce::Graphics& g, int lfoIndex, int ringNumber) const
@@ -182,7 +197,7 @@ namespace rubbish
     void LfoRings::paintDragReadout (juce::Graphics& g) const
     {
         g.setColour (getRingColour (draggedLfo));
-        g.setFont (juce::FontOptions (12.0f, juce::Font::bold));
+        g.setFont (fonts::mono (12.0f, true));
         g.drawText (describe (draggedLfo), getLocalBounds().removeFromTop (14), juce::Justification::centred);
     }
 
@@ -213,18 +228,17 @@ namespace rubbish
         return -1;
     }
 
-    // Where LookAndFeel_V4 draws the knob's own position dot.
+    // Where RubbishLookAndFeel draws the knob's own position dot.
     juce::Point<float> LfoRings::getKnobDotCentre() const
     {
         const auto radius = getKnobCircle().getWidth() * 0.5f;
-        const auto lineWidth = juce::jmin (8.0f, radius * 0.5f);
-        return getKnobCircle().getCentre().getPointOnCircumference (radius - lineWidth * 0.5f,
+        return getKnobCircle().getCentre().getPointOnCircumference (radius * RubbishLookAndFeel::grooveRatio,
                                                                     angleForProportion (getKnobPosition()));
     }
 
     float LfoRings::getKnobDotRadius() const
     {
-        return juce::jmin (8.0f, getKnobCircle().getWidth() * 0.25f);
+        return RubbishLookAndFeel::getDotRadius (getKnobCircle().getWidth() * 0.5f);
     }
 
     int LfoRings::findRingAt (juce::Point<float> position) const

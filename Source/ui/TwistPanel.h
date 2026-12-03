@@ -19,7 +19,7 @@ namespace rubbish
         static constexpr int toggleHeight = 22;
 
         TwistDisplay display;
-        juce::TextButton twistButton { "Twist" };
+        juce::TextButton twistButton { "On" };
         juce::AudioProcessorValueTreeState::ButtonAttachment twistAttachment;
     };
 }

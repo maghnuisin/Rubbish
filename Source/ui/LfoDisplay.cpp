@@ -1,4 +1,7 @@
 #include "LfoDisplay.h"
+#include "PanelStyle.h"
+#include "RubbishFonts.h"
+#include "RubbishPalette.h"
 #include "LfoColours.h"
 #include "LfoShapeEdits.h"
 #include "Parameters.h"
@@ -123,8 +126,7 @@ namespace rubbish
 
     void LfoDisplay::paintBackground (juce::Graphics& g, juce::Rectangle<float> area) const
     {
-        g.setColour (juce::Colours::black.withAlpha (0.35f));
-        g.fillRoundedRectangle (getLocalBounds().toFloat(), 6.0f);
+        panelStyle::drawScreen (g, getLocalBounds().toFloat());
 
         g.setColour (lineColour.withMultipliedAlpha (2.0f));
         g.drawHorizontalLine (juce::roundToInt (area.getCentreY()), area.getX(), area.getRight());
@@ -245,7 +247,7 @@ namespace rubbish
         g.strokePath (path, juce::PathStrokeType (2.0f));
 
         g.setColour (juce::Colours::white.withAlpha (0.5f));
-        g.setFont (juce::FontOptions (12.0f));
+        g.setFont (fonts::mono (11.0f));
         g.drawText ("Random", area.reduced (4.0f), juce::Justification::topLeft);
     }
 

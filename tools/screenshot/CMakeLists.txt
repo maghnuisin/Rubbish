@@ -18,5 +18,10 @@ target_sources(RubbishScreenshot PRIVATE main.cpp ${RUBBISH_SOURCES})
 target_include_directories(RubbishScreenshot PRIVATE ${RUBBISH_ROOT}/Source)
 target_compile_definitions(RubbishScreenshot PRIVATE
     JucePlugin_Name="Rubbish" JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_MODAL_LOOPS_PERMITTED=1)
+juce_add_binary_data(RubbishFonts SOURCES
+    ${RUBBISH_ROOT}/Resources/fonts/RubikDirt-Regular.ttf
+    ${RUBBISH_ROOT}/Resources/fonts/PermanentMarker-Regular.ttf
+    ${RUBBISH_ROOT}/Resources/fonts/SpaceMono-Regular.ttf
+    ${RUBBISH_ROOT}/Resources/fonts/SpaceMono-Bold.ttf)
 target_link_libraries(RubbishScreenshot PRIVATE
-    juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)
+    RubbishFonts juce::juce_audio_utils juce::juce_dsp juce::juce_recommended_config_flags)

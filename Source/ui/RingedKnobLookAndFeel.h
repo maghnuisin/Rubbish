@@ -1,26 +1,34 @@
 #pragma once
 
-#include <juce_gui_basics/juce_gui_basics.h>
+#include "RubbishLookAndFeel.h"
 
 namespace rubbish
 {
-    /** The standard knob, drawn a little smaller so the LFO rings around it have
-        room to be thick and easy to grab. Used only by knobs an LFO can move. */
-    class RingedKnobLookAndFeel final : public juce::LookAndFeel_V4
+    /** The Rubbish knob, drawn smaller so the LFO rings around it have room to be
+        thick and easy to grab. Used only by knobs an LFO can move. A knob with
+        volumeWedgeProperty set (Drive) also gets a volume-style wedge around the
+        rings: thin at the bottom of its travel, widening to the top. */
+    class RingedKnobLookAndFeel final : public RubbishLookAndFeel
     {
     public:
-        /** Extra space on every side, on top of the 10 px LookAndFeel_V4 already leaves. */
+        /** Extra space on every side for the rings, on top of RubbishLookAndFeel's own inset. */
         static constexpr int ringSpace = 6;
 
-        /** LookAndFeel_V4 draws a knob 10 px inside the area it is given. */
-        static constexpr float totalKnobInset = 10.0f + static_cast<float> (ringSpace);
+        /** Further space outside the rings for the wedge. */
+        static constexpr int wedgeSpace = 13;
+
+        static const juce::Identifier volumeWedgeProperty;
+
+        static bool hasVolumeWedge (const juce::Slider& slider);
+
+        /** How far inside the slider's knob area the knob itself is drawn. */
+        static float getKnobInset (const juce::Slider& slider);
 
         void drawRotarySlider (juce::Graphics& g, int x, int y, int width, int height, float sliderPos,
-                               float rotaryStartAngle, float rotaryEndAngle, juce::Slider& slider) override
-        {
-            LookAndFeel_V4::drawRotarySlider (g, x + ringSpace, y + ringSpace,
-                                              juce::jmax (0, width - 2 * ringSpace), juce::jmax (0, height - 2 * ringSpace),
-                                              sliderPos, rotaryStartAngle, rotaryEndAngle, slider);
-        }
+                               float rotaryStartAngle, float rotaryEndAngle, juce::Slider& slider) override;
+
+    private:
+        static void drawVolumeWedge (juce::Graphics& g, juce::Rectangle<float> knobArea, float rotaryStartAngle,
+                                     float rotaryEndAngle);
     };
 }

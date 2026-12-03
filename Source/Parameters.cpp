@@ -203,7 +203,7 @@ namespace rubbish
         {
             const auto ids = getTwistBellIDs (bellIndex);
             const auto& d = twistDefaults[bellIndex];
-            const auto prefix = "Bell " + juce::String (bellIndex + 1) + " ";
+            const auto prefix = "Notch " + juce::String (bellIndex + 1) + " ";
             constexpr auto v = twistParameterVersion;
 
             return std::make_unique<juce::AudioProcessorParameterGroup> (
@@ -270,9 +270,9 @@ namespace rubbish
 
         const juce::StringArray& getModTargetNames()
         {
-            static const juce::StringArray names { "Bell 1 Freq", "Bell 1 Gain", "Bell 1 Q",
-                                                   "Bell 2 Freq", "Bell 2 Gain", "Bell 2 Q",
-                                                   "Bell 3 Freq", "Bell 3 Gain", "Bell 3 Q",
+            static const juce::StringArray names { "Notch 1 Freq", "Notch 1 Gain", "Notch 1 Q",
+                                                   "Notch 2 Freq", "Notch 2 Gain", "Notch 2 Q",
+                                                   "Notch 3 Freq", "Notch 3 Gain", "Notch 3 Q",
                                                    "Drive", "Clean Low", "Low Cut", "Low Peak", "High Cut", "High Peak",
                                                    "Filter Follow", "Dynamics Restore", "Spread", "Mix", "Output" };
             return names;

@@ -9,7 +9,7 @@ namespace rubbish
           twistAttachment (state, ParamIDs::twist, twistButton)
     {
         twistButton.setClickingTogglesState (true);
-        twistButton.setTooltip ("Switch the three moving bells on or off");
+        twistButton.setTooltip ("Switch the three moving notches on or off");
         addAndMakeVisible (display);
         addAndMakeVisible (twistButton);
     }
@@ -19,12 +19,12 @@ namespace rubbish
         panelStyle::drawFrame (g, getLocalBounds(), "Twist");
     }
 
-    // The toggle sits in the title row, top left.
+    // The toggle sits in the title row, just right of the TWIST tape.
     void TwistPanel::resized()
     {
-        const auto titleRow = getLocalBounds().removeFromTop (panelStyle::titleHeight).reduced (panelStyle::padding, 0);
-        twistButton.setBounds (titleRow.withWidth (toggleWidth).withSizeKeepingCentre (toggleWidth, toggleHeight)
-                                   .withX (titleRow.getX()).withY (titleRow.getCentreY() - toggleHeight / 2 + 3));
+        const auto tape = panelStyle::getTitleTapeArea (getLocalBounds(), "Twist");
+        twistButton.setBounds (juce::roundToInt (tape.getRight()) + 14, juce::roundToInt (tape.getCentreY()) - toggleHeight / 2,
+                               toggleWidth, toggleHeight);
         display.setBounds (panelStyle::getContentArea (getLocalBounds()));
     }
 }

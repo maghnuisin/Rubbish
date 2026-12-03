@@ -16,6 +16,7 @@ namespace rubbish
         void mouseDrag (const juce::MouseEvent& event) override;
 
     private:
+        void paintGripDots (juce::Graphics& g, juce::Rectangle<float> area) const;
         const int lfoIndex;
         const juce::Colour colour;
     };

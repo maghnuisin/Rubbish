@@ -1,4 +1,6 @@
 #include "BellsPanel.h"
+#include "RubbishFonts.h"
+#include "RubbishPalette.h"
 #include "PanelStyle.h"
 
 namespace rubbish
@@ -18,17 +20,17 @@ namespace rubbish
     {
         for (const auto& name : TwistBellControls::getColumnNames())
         {
-            auto* label = columnNames.add (std::make_unique<juce::Label> (juce::String(), name));
+            auto* label = columnNames.add (std::make_unique<juce::Label> (juce::String(), name.toUpperCase()));
             label->setJustificationType (juce::Justification::centred);
-            label->setFont (juce::FontOptions (14.0f));
-            label->setColour (juce::Label::textColourId, juce::Colours::white.withAlpha (0.7f));
+            label->setFont (fonts::mono (11.0f));
+            label->setColour (juce::Label::textColourId, palette::label);
             addAndMakeVisible (label);
         }
     }
 
     void BellsPanel::paint (juce::Graphics& g)
     {
-        panelStyle::drawFrame (g, getLocalBounds(), "Bells");
+        panelStyle::drawFrame (g, getLocalBounds(), "Notches");
     }
 
     void BellsPanel::resized()

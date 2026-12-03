@@ -8,10 +8,12 @@
 #include "LfoSection.h"
 #include "OutputPanel.h"
 #include "TwistPanel.h"
+#include "WindowDressing.h"
 
 namespace rubbish
 {
     /** Everything in the window, laid out at one fixed design size:
+        the RUBBISH header;
         the Twist strip across the top; then the Bells table beside the LFO section;
         then In meter | Drive | swap | Filters | Output (with Out meter).
         It is also where LFO handles are dragged from and onto knobs.
@@ -29,13 +31,15 @@ namespace rubbish
                     LfoDisplaySource& lfoPositions,
                     LfoConnectionStore& lfoConnections);
 
+        void paint (juce::Graphics& g) override;
         void resized() override;
 
         static constexpr int designWidth = 1320;
+        static constexpr int headerHeight = windowDressing::headerHeight + windowDressing::stripeHeight;
         static constexpr int twistHeight = 240;
         static constexpr int middleHeight = 330;
         static constexpr int lowerHeight = 250;
-        static constexpr int designHeight = twistHeight + middleHeight + lowerHeight;
+        static constexpr int designHeight = headerHeight + twistHeight + middleHeight + lowerHeight;
 
     private:
         void showFilterOrder (float orderIndex);

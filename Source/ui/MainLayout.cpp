@@ -1,6 +1,7 @@
 #include "MainLayout.h"
 #include "PanelStyle.h"
 #include "Parameters.h"
+#include "WindowDressing.h"
 
 namespace rubbish
 {
@@ -48,9 +49,15 @@ namespace rubbish
         resized();
     }
 
+    void MainLayout::paint (juce::Graphics& g)
+    {
+        windowDressing::drawBackground (g, getLocalBounds());
+        windowDressing::drawHeader (g, getLocalBounds().removeFromTop (headerHeight));
+    }
+
     void MainLayout::resized()
     {
-        auto area = getLocalBounds().reduced (panelGap);
+        auto area = getLocalBounds().withTrimmedTop (headerHeight).reduced (panelGap);
         twistPanel.setBounds (area.removeFromTop (twistHeight - panelGap));
         area.removeFromTop (panelGap);
         layOutMiddleRow (area.removeFromTop (middleHeight - panelGap));

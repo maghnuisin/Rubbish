@@ -34,6 +34,7 @@ namespace rubbish
         static constexpr float fallDbPerRefresh = 1.5f;  // about 45 dB per second
         static constexpr int textHeight = 18;
         static constexpr int barWidth = 18;
+        static constexpr float segmentPitch = 4.0f;
 
         LevelMeterSource& source;
         const juce::String caption;

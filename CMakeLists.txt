@@ -93,7 +93,18 @@ target_sources(Rubbish PRIVATE
     Source/ui/LfoRings.cpp
     Source/ui/LfoSection.cpp
     Source/ui/LfoShapeEdits.cpp
+    Source/ui/RubbishFonts.cpp
+    Source/ui/RubbishLookAndFeel.cpp
+    Source/ui/RingedKnobLookAndFeel.cpp
+    Source/ui/WindowDressing.cpp
 )
+
+# The look's fonts (prd.md "Look"); licences in Resources/fonts.
+juce_add_binary_data(RubbishFonts SOURCES
+    Resources/fonts/RubikDirt-Regular.ttf
+    Resources/fonts/PermanentMarker-Regular.ttf
+    Resources/fonts/SpaceMono-Regular.ttf
+    Resources/fonts/SpaceMono-Bold.ttf)
 
 target_include_directories(Rubbish PRIVATE Source)
 
@@ -105,6 +116,7 @@ target_compile_definitions(Rubbish PUBLIC
 
 target_link_libraries(Rubbish
     PRIVATE
+        RubbishFonts
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC

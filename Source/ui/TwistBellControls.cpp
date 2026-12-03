@@ -1,4 +1,6 @@
 #include "TwistBellControls.h"
+#include "RubbishFonts.h"
+#include "RubbishPalette.h"
 #include "Parameters.h"
 #include "TwistColours.h"
 
@@ -13,9 +15,9 @@ namespace rubbish
           speedKnob (state, getLfoIDs (bellIndex).speedFree, "Speed"),
           syncWatcher (*state.getParameter (getLfoIDs (bellIndex).sync), [this] (float value) { showSyncedRate (value >= 0.5f); })
     {
-        nameLabel.setText ("Bell " + juce::String (bellIndex + 1), juce::dontSendNotification);
+        nameLabel.setText ("Notch " + juce::String (bellIndex + 1), juce::dontSendNotification);
         nameLabel.setColour (juce::Label::textColourId, getTwistBellColour (bellIndex));
-        nameLabel.setFont (juce::FontOptions (15.0f, juce::Font::bold));
+        nameLabel.setFont (fonts::marker (17.0f));
         addAndMakeVisible (nameLabel);
 
         for (auto* knob : { &freqKnob, &gainKnob, &qKnob, &moveKnob, &lengthKnob, &speedKnob })
@@ -24,6 +26,7 @@ namespace rubbish
             addAndMakeVisible (knob);
         }
 
+        moveKnob.showSweepFromCentre (getTwistBellColour (bellIndex));
         syncWatcher.sendInitialUpdate();
     }
 

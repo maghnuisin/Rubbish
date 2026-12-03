@@ -1,4 +1,6 @@
 #include "LfoPanel.h"
+#include "RubbishFonts.h"
+#include "RubbishPalette.h"
 #include "LfoColours.h"
 #include "PanelStyle.h"
 #include "Parameters.h"
@@ -16,9 +18,9 @@ namespace rubbish
 
         juce::String getTargetName (int targetIndex)
         {
-            static const juce::StringArray names { "Bell 1 Freq", "Bell 1 Gain", "Bell 1 Q",
-                                                   "Bell 2 Freq", "Bell 2 Gain", "Bell 2 Q",
-                                                   "Bell 3 Freq", "Bell 3 Gain", "Bell 3 Q",
+            static const juce::StringArray names { "Notch 1 Freq", "Notch 1 Gain", "Notch 1 Q",
+                                                   "Notch 2 Freq", "Notch 2 Gain", "Notch 2 Q",
+                                                   "Notch 3 Freq", "Notch 3 Gain", "Notch 3 Q",
                                                    "Drive", "Clean Low", "Low Cut", "Low Peak", "High Cut", "High Peak",
                                                    "Filter Follow", "Dyn. Restore", "Spread", "Mix", "Output" };
             return names[targetIndex];
@@ -81,8 +83,8 @@ namespace rubbish
         for (auto* toggle : { &syncButton, &unipolarButton })
             toggle->setClickingTogglesState (true);
 
-        connectionsLabel.setFont (juce::FontOptions (12.0f));
-        connectionsLabel.setColour (juce::Label::textColourId, juce::Colours::white.withAlpha (0.6f));
+        connectionsLabel.setFont (fonts::mono (10.0f));
+        connectionsLabel.setColour (juce::Label::textColourId, palette::dim);
         connectionsLabel.setMinimumHorizontalScale (0.7f);
     }
 
@@ -145,9 +147,7 @@ namespace rubbish
 
     void LfoPanel::paint (juce::Graphics& g)
     {
-        const auto bounds = getLocalBounds().toFloat().reduced (1.0f);
-        g.setColour (getLfoColour (lfoIndex).withAlpha (0.45f));
-        g.drawRoundedRectangle (bounds, 6.0f, 1.0f);
+        panelStyle::drawPanel (g, getLocalBounds(), false); // no screws: the drag handle sits in the corner
     }
 
     void LfoPanel::resized()

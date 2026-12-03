@@ -1,4 +1,6 @@
 #include "FilterOrderSwapButton.h"
+#include "RubbishLookAndFeel.h"
+#include "RubbishPalette.h"
 
 namespace rubbish
 {
@@ -24,19 +26,10 @@ namespace rubbish
 
     void FilterOrderSwapButton::paintButton (juce::Graphics& g, bool isHighlighted, bool isDown)
     {
-        const auto bounds = getLocalBounds().toFloat().reduced (1.0f);
-        const auto corner = bounds.getWidth() * 0.5f;
+        const auto bounds = getLocalBounds().toFloat().reduced (1.0f, 2.0f);
+        RubbishLookAndFeel::drawSwitchFace (g, bounds, isHighlighted, isDown, palette::knobEdge);
 
-        auto fill = juce::Colours::white.withAlpha (0.08f);
-        if (isHighlighted) fill = fill.brighter().withAlpha (0.16f);
-        if (isDown)        fill = juce::Colours::white.withAlpha (0.24f);
-
-        g.setColour (fill);
-        g.fillRoundedRectangle (bounds, corner);
-        g.setColour (juce::Colours::white.withAlpha (0.25f));
-        g.drawRoundedRectangle (bounds, corner, 1.0f);
-
-        g.setColour (juce::Colours::white);
+        g.setColour (palette::chalk);
         drawDoubleArrow (g, bounds.withSizeKeepingCentre (bounds.getWidth() * 0.7f, 16.0f));
     }
 

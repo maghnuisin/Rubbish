@@ -2,6 +2,7 @@
 
 #include "PluginProcessor.h"
 #include "ui/MainLayout.h"
+#include "ui/RubbishLookAndFeel.h"
 
 class RubbishAudioProcessorEditor final : public juce::AudioProcessorEditor
 {
@@ -14,10 +15,9 @@ public:
 
 private:
     void configureResizing();
-    static void configureColours (juce::LookAndFeel_V4& lookAndFeel);
 
     // Declared first so it outlives every component that uses it.
-    juce::LookAndFeel_V4 lookAndFeel;
+    rubbish::RubbishLookAndFeel lookAndFeel;
     juce::SharedResourcePointer<juce::TooltipWindow> tooltipWindow;
 
     rubbish::MainLayout layout;

@@ -53,6 +53,7 @@ namespace rubbish
         };
 
         void timerCallback() override;
+        void colourKnobPointer();
 
         juce::Rectangle<float> getKnobCircle() const;
         float getRingRadius (int ringNumber) const;

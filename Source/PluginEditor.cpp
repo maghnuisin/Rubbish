@@ -14,7 +14,6 @@ RubbishAudioProcessorEditor::RubbishAudioProcessorEditor (RubbishAudioProcessor&
               owner.getTwistDisplaySource(), owner.getLfoShapes(), owner.getLfoDisplaySource(),
               owner.getLfoConnections())
 {
-    configureColours (lookAndFeel);
     setLookAndFeel (&lookAndFeel);
 
     addAndMakeVisible (layout);
@@ -36,15 +35,6 @@ void RubbishAudioProcessorEditor::configureResizing()
                      scaled (MainLayout::designWidth, maximumScale), scaled (MainLayout::designHeight, maximumScale));
     getConstrainer()->setFixedAspectRatio (static_cast<double> (MainLayout::designWidth) / MainLayout::designHeight);
     setSize (MainLayout::designWidth, MainLayout::designHeight);
-}
-
-// Lit buttons (Push, the selected Character, Auto Gain, Delta) use the same blue as
-// the knob dots, so it's obvious at a glance what is switched on.
-void RubbishAudioProcessorEditor::configureColours (juce::LookAndFeel_V4& lookAndFeel)
-{
-    const auto accent = lookAndFeel.findColour (juce::Slider::thumbColourId);
-    lookAndFeel.setColour (juce::TextButton::buttonOnColourId, accent);
-    lookAndFeel.setColour (juce::TextButton::textColourOnId, juce::Colours::black);
 }
 
 void RubbishAudioProcessorEditor::paint (juce::Graphics& g)

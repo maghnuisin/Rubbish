@@ -1,4 +1,6 @@
 #include "LevelMeter.h"
+#include "RubbishFonts.h"
+#include "RubbishPalette.h"
 
 namespace rubbish
 {
@@ -71,19 +73,30 @@ namespace rubbish
 
     void LevelMeter::paintText (juce::Graphics& g, juce::Rectangle<int> area, const juce::String& text) const
     {
-        g.setColour (juce::Colours::white);
-        g.setFont (juce::FontOptions (12.0f));
+        g.setColour (palette::label);
+        g.setFont (fonts::mono (10.0f));
         g.drawText (text, area, juce::Justification::centred, false);
     }
 
+    // Segmented, green at the bottom through yellow to orange at the top, like an old LED meter.
     void LevelMeter::paintBar (juce::Graphics& g, juce::Rectangle<float> area) const
     {
-        g.setColour (juce::Colours::black.withAlpha (0.5f));
-        g.fillRoundedRectangle (area, 3.0f);
+        g.setColour (palette::screen);
+        g.fillRoundedRectangle (area, 2.0f);
+        g.setColour (palette::screenEdge);
+        g.drawRoundedRectangle (area, 2.0f, 1.0f);
 
-        const auto filled = area.withTop (area.getBottom() - area.getHeight() * levelToProportion (barDb));
-        const auto nearClipping = barDb > -1.0f;
-        g.setColour (nearClipping ? juce::Colours::orange : juce::Colours::limegreen);
-        g.fillRoundedRectangle (filled.reduced (2.0f), 2.0f);
+        const auto inside = area.reduced (2.0f);
+        const auto filled = inside.withTop (inside.getBottom() - inside.getHeight() * levelToProportion (barDb));
+
+        juce::ColourGradient heat (juce::Colour (0xff5f8f3a), inside.getBottomLeft(), juce::Colour (0xffd85a30), inside.getTopLeft(), false);
+        heat.addColour (0.55, juce::Colour (0xff9bbd3c));
+        heat.addColour (0.8, palette::hazard);
+        g.setGradientFill (heat);
+        g.fillRect (filled);
+
+        g.setColour (palette::screen);
+        for (auto y = inside.getBottom() - segmentPitch; y > filled.getY(); y -= segmentPitch)
+            g.fillRect (inside.getX(), y, inside.getWidth(), 1.5f);
     }
 }
